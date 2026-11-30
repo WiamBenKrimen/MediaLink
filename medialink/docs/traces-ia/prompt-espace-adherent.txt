@@ -1,0 +1,243 @@
+# DÉVELOPPEMENT COMPLET — ESPACE ADHÉRENT MEDIALINK
+
+Développe et finalise intégralement l'espace privé ROLE_ADHERENT de MediaLink dans le projet Symfony existant.
+
+Respecte strictement le sujet 4 du PFE Challenge EMC.
+
+## IDENTITÉ VISUELLE
+
+Prendre comme référence fonctionnelle et graphique la capture Brooklyn Public Library fournie précédemment.
+
+Cependant, conserver exclusivement l'identité graphique actuelle de la page d'accueil MediaLink inspirée du CERN.
+
+- Anthracite : #2B2F36.
+- Orange : #F58220.
+- Blanc : #FFFFFF.
+- Fond gris clair : #F7F7F7.
+- Bordures : #E5E7EB.
+- Texte secondaire : #777777.
+- Vert succès : #2E9E4F.
+- Rouge erreur : #DC2626.
+- Même police que la page d'accueil.
+- Border-radius : 2 à 4 px.
+- Ombres légères.
+- Icônes linéaires.
+- Aucun dégradé décoratif.
+- Aucun design SaaS générique.
+
+Réutiliser la navbar et le footer publics existants.
+
+Ne pas utiliser la sidebar EasyAdmin pour l'espace adhérent.
+
+## NAVIGATION
+
+Créer une navigation horizontale avec les onglets :
+
+1. Mes emprunts.
+2. Mes réservations.
+3. Historique.
+4. Mes pénalités.
+5. Mon abonnement.
+6. Mon profil.
+
+L'onglet actif doit être souligné en orange.
+
+Afficher un message Bonjour, suivi du véritable prénom de l'utilisateur connecté.
+
+Afficher un résumé compact des emprunts, réservations, pénalités et de l'abonnement.
+
+## MES EMPRUNTS
+
+Afficher les emprunts en cours sous forme de cartes inspirées de Brooklyn Public Library.
+
+Trois cartes par ligne sur desktop, deux sur tablette, une sur mobile.
+
+Chaque carte contient :
+
+- Date limite de retour en haut.
+- Couverture réelle à gauche.
+- Titre et auteur à droite.
+- Type de document.
+- Code-barres.
+- Médiathèque.
+- Statut.
+- Nombre de prolongations.
+- Bouton orange Prolonger mon emprunt.
+
+Afficher clairement les retards.
+
+Vérifier l'autorisation de prolongation via le véritable service métier.
+
+Refuser la prolongation lorsqu'un autre adhérent attend le document, conformément aux règles définies.
+
+Ne jamais permettre à l'adhérent de modifier directement les dates ou d'enregistrer un retour physique.
+
+## MES RÉSERVATIONS
+
+Permettre à l'adhérent de réserver un document depuis sa fiche dans le catalogue.
+
+Permettre de sélectionner la médiathèque de retrait.
+
+Afficher :
+
+- Couverture.
+- Titre.
+- Auteur.
+- Date de réservation.
+- Position réelle dans la file FIFO.
+- Médiathèque de retrait.
+- Statut.
+- Date limite de retrait lorsque le document est disponible.
+- Action Annuler lorsque autorisée.
+
+Afficher les transferts associés lorsque nécessaire.
+
+Respecter l'expiration de 48 heures après la mise à disposition effective, selon notre décision documentée.
+
+Ne jamais permettre à l'adhérent de modifier sa position dans la file.
+
+## HISTORIQUE
+
+Afficher tous les emprunts terminés de l'adhérent connecté.
+
+Créer un tableau avec :
+
+- Document.
+- Auteur.
+- Médiathèque.
+- Date d'emprunt.
+- Date de retour prévue.
+- Date de retour effective.
+- Statut.
+
+Ajouter une recherche et une pagination.
+
+Cette page doit être en lecture seule.
+
+## MES PÉNALITÉS
+
+Afficher :
+
+- Total des pénalités non réglées.
+- Total des pénalités réglées.
+- Document concerné.
+- Motif : retard, perte ou dégradation.
+- Montant en MAD.
+- Date.
+- Statut du paiement.
+
+Informer l'adhérent que le paiement doit être enregistré par le bibliothécaire.
+
+Ne pas créer de système de paiement bancaire fictif.
+
+## MON ABONNEMENT
+
+Créer une présentation élégante inspirée d'une carte de bibliothèque, anthracite avec accent orange.
+
+Afficher :
+
+- Nom et prénom.
+- Formule actuelle.
+- Date de début.
+- Date d'expiration.
+- Statut actif ou expiré.
+- Nombre maximal d'emprunts.
+- Nombre d'emprunts utilisés.
+- Quota restant.
+- Durée d'un emprunt.
+
+Afficher une barre de progression orange pour le quota.
+
+Ne pas permettre une modification directe de la formule ou de ses droits.
+
+## MON PROFIL
+
+Créer un formulaire Symfony sécurisé permettant de consulter et modifier les informations personnelles autorisées.
+
+Prévoir :
+
+- Nom.
+- Prénom.
+- Email selon les règles de modification définies.
+- Téléphone.
+
+Ajouter une fonctionnalité de changement de mot de passe sécurisée si elle n'existe pas encore.
+
+Vérifier l'ancien mot de passe, la confirmation du nouveau mot de passe et la protection CSRF.
+
+Ne jamais permettre de modifier les rôles, l'état du compte, l'abonnement ou le quota depuis le profil.
+
+## SÉCURITÉ
+
+Toutes les pages doivent être protégées par ROLE_ADHERENT.
+
+Utiliser exclusivement l'utilisateur authentifié côté serveur.
+
+Ne jamais faire confiance à un identifiant utilisateur transmis dans une URL ou un formulaire.
+
+Empêcher les accès aux emprunts, réservations, pénalités et informations d'autres adhérents.
+
+Utiliser les Symfony Voters et services métier existants lorsque nécessaire.
+
+Protéger les actions sensibles avec CSRF.
+
+Utiliser POST pour les opérations modifiant les données.
+
+Conserver l'échappement automatique Twig.
+
+## INTÉGRATION TECHNIQUE
+
+Inspecter les contrôleurs, services, entités, repositories et routes déjà développés.
+
+Réutiliser les services métier existants.
+
+Ne pas dupliquer la logique métier.
+
+Toutes les données doivent provenir réellement de MySQL.
+
+Créer les templates Twig nécessaires dans templates/adherent/.
+
+Centraliser les styles dans adherent.css ou dans la structure CSS existante.
+
+Réutiliser les variables globales du Design System MediaLink.
+
+Ne pas créer un projet React séparé.
+
+## VALIDATION
+
+Vérifier réellement les parcours suivants :
+
+- Connexion d'un adhérent.
+- Consultation de ses emprunts.
+- Prolongation autorisée.
+- Prolongation refusée.
+- Recherche dans le catalogue.
+- Réservation.
+- Annulation.
+- Consultation de l'historique.
+- Consultation des pénalités.
+- Consultation de l'abonnement.
+- Modification du profil.
+- Déconnexion.
+- Refus d'accès aux données d'un autre adhérent.
+- Refus d'accès au back-office.
+
+Vérifier le rendu desktop et mobile sur http://localhost:8088.
+
+Comparer visuellement toutes les pages avec le Design System de la page d'accueil.
+
+Ne pas réinitialiser la base de données.
+
+Ne pas recharger les fixtures.
+
+Ne pas supprimer les volumes Docker.
+
+Ne pas modifier inutilement les fonctionnalités des espaces administrateur et bibliothécaire.
+
+Exécuter les tests automatisés pertinents et corriger les erreurs.
+
+Effectuer des commits Git authentiques après chaque ensemble cohérent de modifications.
+
+Je veux un espace adhérent entièrement fonctionnel, professionnel, sécurisé, responsive et cohérent avec le reste de MediaLink.
+
+Ne me donne pas seulement des maquettes ou des propositions. Implémente réellement toutes les fonctionnalités.

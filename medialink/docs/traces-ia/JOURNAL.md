@@ -70,3 +70,14 @@ PDF conceptuel d’une page proposé à validation. Guides et matrice de validat
 La motivation et trois enseignements personnels restent à compléter humainement. GitHub préparé mais non publié ; serveur local de démonstration, pas d’hébergement Internet revendiqué.
 Compléments finaux : audit npm des versions livrées Bootstrap 5.3.8, Chart.js 4.5.1 et Lucide 0.468.0 : zéro vulnérabilité signalée. Reconstruction finale de livraison réussie, sans fixtures. Correction du traitement des messages de progression Docker sous Windows PowerShell lors de la redirection du journal.
 Commits réels : ea606d0 (fonctionnalités et interfaces), 99bc6fe (installation isolée). Documents et archive des traces dans le commit documentaire suivant.
+## 2026-12-01 — Finalisation de l’espace adhérent
+Demande conservée dans prompt-espace-adherent.txt. Comparaison avec l’existant, la capture Brooklyn et l’identité MediaLink.
+Ajouts : six onglets, résumé personnel, carte d’abonnement actif/expiré/futur, quotas, auteur et transfert des réservations, historique détaillé et recherche auteur, totaux réglés/non réglés.
+Profil : coordonnées autorisées et changement sécurisé du mot de passe, ancien vérifié, confirmation, CSRF, hachage, renouvellement de session et limite cinq tentatives / quinze minutes.
+Conditions de prolongation centralisées dans le service existant pour le bouton et la commande transactionnelle.
+Tests : huit nouveaux parcours sur enregistrements temporaires de la base de test ; suite globale exécutée avec 62 tests et 447 assertions, aucun échec. Ancienne suite de 54 tests également passée avant les ajouts.
+Corrections lors de la vérification : import KernelBrowser du test ; suppression d’un alias oeuvre_id dupliqué dans la lecture des réservations ; maintien de l’onglet actif visible au redimensionnement.
+Chrome : six pages aux cinq résolutions, grille 3/2/1, absence de sidebar EasyAdmin et de débordement, aucune exception JavaScript, connexion et déconnexion réelles ; onglet actif visible vérifié. Captures inspectées pour emprunts, abonnement et profil.
+Twig : 32 templates valides. Conteneur validé. Compteurs principaux relus : 300 œuvres, 800 exemplaires, 205 utilisateurs, 500 emprunts.
+Aucune migration, aucune recharge de fixtures, aucune suppression de volume ni modification du mot de passe principal. Les tests de mots de passe utilisent des comptes temporaires uniquement dans la base de test.
+Commit réel de fonctionnalité : aaddd7b. Guide ESPACE_ADHERENT.md et rapport global actualisés.

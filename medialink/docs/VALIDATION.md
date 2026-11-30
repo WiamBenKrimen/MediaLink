@@ -1,3 +1,4 @@
+> Actualisation du 1er décembre 2026 : espace adhérent finalisé, **62 tests et 447 assertions réussis** sur base distincte. Voir [ESPACE_ADHERENT.md](ESPACE_ADHERENT.md) pour les huit nouveaux parcours et les trente contrôles de rendu. Le bilan ci-dessous conserve la validation initiale du 30 novembre.
 # Validation finale — 30 novembre 2026
 État vérifié sur Windows/Docker Desktop. Ce rapport distingue les résultats exécutés de la validation personnelle et du déploiement public.
 

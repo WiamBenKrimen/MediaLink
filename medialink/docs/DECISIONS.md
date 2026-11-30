@@ -58,3 +58,10 @@ Git initialisé à la racine, application dans medialink/. Aucune publication Gi
 - Statistiques et import : formules, limites et sources dans STATISTIQUES_ET_IMPORT.md.
 - Installation autonome sans montage du code hôte, volumes isolés, secrets locaux, migrations au démarrage et fixtures volontaires seulement sur base vide.
 - Serveur de présentation locale ; aucun hébergement Internet ni publication GitHub revendiqué.
+## 2026-12-01 — Espace adhérent
+Six onglets sans sidebar EasyAdmin, cartes inspirées de la référence Brooklyn et identité MediaLink conservée.
+EspaceAdherentRepository regroupe les lectures filtrées par le compte authentifié. Abonnement actuel prioritaire, sinon dernier contrat commencé ou prochain contrat, avec état explicite.
+Conditions de prolongation centralisées dans EmpruntService pour éviter une divergence entre bouton et commande.
+Changement de mot de passe via UserPassword, confirmation, CSRF, hachage et limite cinq tentatives / quinze minutes ; identifiant de session renouvelé.
+Email modifié par le personnel ; seuls nom, prénom et téléphone sont éditables via le profil.
+Aucun changement de modèle. L’historique affiche le site actuel de l’exemplaire, car aucun site de prêt historique distinct n’est stocké.

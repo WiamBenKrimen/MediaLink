@@ -47,3 +47,8 @@ La note conceptuelle est proposée à validation personnelle, en Markdown et PDF
 Le déploiement fourni est local : serveur PHP intégré, ports liés à localhost. Un hébergement Internet demande un serveur adapté, HTTPS, sauvegardes et supervision.
 L’API Open Library peut être indisponible et ses métadonnées incomplètes. La langue n’est pas toujours fournie et reste modifiable.
 La publication GitHub publique est préparée ; aucun dépôt n’a été publié sans compte/destination identifiés.
+
+## Finalisation de l’espace adhérent — 1er décembre 2026
+Six onglets complets, carte d’abonnement, résumés MySQL, historique détaillé, transferts liés aux réservations et changement sécurisé du mot de passe.
+Suite complète exécutée : **62 tests, 447 assertions réussies**.
+[Parcours, sécurité et validation de l’espace adhérent](medialink/docs/ESPACE_ADHERENT.md).

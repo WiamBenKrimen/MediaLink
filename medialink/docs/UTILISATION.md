@@ -68,3 +68,8 @@ La date de paiement est conservée ; un second enregistrement est refusé.
 - /gestion/statistiques : choisir les dates et consulter les formules affichées. Les KPI décrivent la situation actuelle.
 - /gestion/import-isbn : rechercher un ISBN, relire/modifier la notice puis confirmer. L’onglet lot importe jusqu’à vingt ISBN et fournit le rapport.
 Voir STATISTIQUES_ET_IMPORT.md pour les limites et VALIDATION.md pour les résultats.
+## Espace adhérent finalisé
+Six onglets : emprunts, réservations, historique, pénalités, abonnement et profil.
+Mon abonnement affiche les dates, la durée du prêt et le quota restant. Le profil propose un formulaire distinct pour changer le mot de passe, avec ancien secret, confirmation, CSRF et limitation des tentatives.
+L’email reste géré par le personnel. Les motifs de refus de prolongation sont affichés avant validation et revérifiés par le service.
+Guide détaillé et preuves : ESPACE_ADHERENT.md. Aucun rechargement de fixtures nécessaire.

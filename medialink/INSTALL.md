@@ -75,3 +75,8 @@ Limites : vingt notices par lot, CSV 64 Ko ; voir docs/STATISTIQUES_ET_IMPORT.md
 Serveur PHP intégré destiné à la présentation locale, port lié à localhost.
 Un hébergement Internet demande serveur adapté, HTTPS, sauvegardes, supervision et séparation des droits SQL migration/exécution.
 Installation propre exécutée sur de nouveaux volumes Docker sur cette machine, pas sur un second ordinateur.
+
+## Vérification ciblée de l’espace adhérent
+node scripts/verifier-adherent.mjs vérifie les six onglets aux cinq résolutions, la grille 3/2/1 et la déconnexion, avec le même Chrome de développement sur 9223.
+Les captures ne modifient ni les prêts ni les coordonnées du compte de démonstration.
+Les scénarios métier et mots de passe sont testés uniquement sur mediatheque_db_test.
