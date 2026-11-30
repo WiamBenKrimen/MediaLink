@@ -1,4 +1,4 @@
-# Installation de la première étape
+# Installation et exploitation
 ## Prérequis
 Docker Desktop avec conteneurs Linux, Docker Compose et Internet pour télécharger les images et dépendances.
 Toutes les commandes suivantes sont exécutées depuis medialink/.
@@ -26,7 +26,7 @@ Ne pas importer le SQL de référence : le schéma provient des migrations Doctr
 
 ## Comptes fictifs
 Les comptes adherent@medialink.test, bibliothecaire@medialink.test et admin@medialink.test sont présents dans la base.
-Leur mot de passe est DEMO_PASSWORD. L'interface de connexion et les autorisations restent à implémenter.
+Leur mot de passe est DEMO_PASSWORD. Connexion : http://localhost:8088/connexion. Les rôles et autorisations sont actifs.
 
 ## Base MySQL de test distincte
 Créer une fois la base et ses droits :
@@ -40,7 +40,7 @@ Exécuter les tests autant que nécessaire sans recharger les fixtures :
 ```powershell
 docker compose --env-file .env.local exec -T -e APP_ENV=test -e APP_DEBUG=0 app php vendor/bin/phpunit
 ```
-Résultat exécuté : 6 tests, 48 assertions.
+Résultat exécuté : 40 tests, 235 assertions, dont deux tests réellement concurrents.
 
 ## Vérifications et persistance
 ```powershell
@@ -54,7 +54,7 @@ Le redémarrage de MySQL a été testé sans perte de données. Ne pas supprimer
 ## Vérification visuelle
 scripts/verifier-ui.mjs utilise Node 24 et un Chrome de développement lancé en mode headless avec débogage local sur le port 9223 et un profil isolé.
 Il capture le catalogue à cinq largeurs, vérifie les débordements et les interactions mobiles. Captures dans var/captures/ (hors Git).
-Cette vérification ne couvre pour l'instant que le catalogue, pas les espaces privés restant à construire.
+scripts/verifier-gestion.mjs vérifie aussi les connexions réelles des trois rôles et capture les espaces privés, y compris sur mobile, sans afficher le mot de passe local.
 
 ## Dépannage
 - Docker indisponible : démarrer Docker Desktop.
@@ -67,4 +67,18 @@ Cette vérification ne couvre pour l'instant que le catalogue, pas les espaces p
 ## Limites de livraison
 L'installation a été exécutée sur cette machine avec deux bases neuves, pas sur une machine indépendante propre.
 Les migrations et fixtures ne sont pas encore orchestrées automatiquement au premier démarrage.
-L'expiration des réservations et sa tâche périodique restent à implémenter, ainsi que l'authentification, les espaces privés et les opérations métier.
+Le service Docker expirations traite automatiquement les réservations chaque minute ; consulter docs/UTILISATION.md pour les parcours et règles.
+
+## Mise à jour d'une installation existante
+Ne pas recharger les fixtures. Appliquer uniquement la migration additive :
+~~~powershell
+docker compose --env-file .env.local up -d --build
+docker compose --env-file .env.local exec -T app php bin/console doctrine:migrations:migrate --no-interaction
+~~~
+Le service expirations utilise l'image de l'application et sa base ; ses logs sont consultables avec :
+~~~powershell
+docker compose --env-file .env.local logs --tail 20 expirations
+~~~
+La migration Version20261130210000 ajoute seulement la justification des pénalités ; aucun historique n'est supprimé.
+Pour la base de test existante, appliquer également cette migration avec -e APP_ENV=test, sans recharger les fixtures.
+Les tests transactionnels annulent leurs écritures ; les tests concurrents et fonctionnels nettoient uniquement leurs propres enregistrements dans la base de test.

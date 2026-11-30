@@ -157,6 +157,7 @@ CREATE TABLE `penalite` (
   `date_creation` datetime NOT NULL,
   `date_paiement` datetime DEFAULT NULL,
   `emprunt_id` int NOT NULL,
+  `justification` varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_penalite_type` (`emprunt_id`,`type_penalite`),
   KEY `IDX_C62D8C5DAE7FEF94` (`emprunt_id`),

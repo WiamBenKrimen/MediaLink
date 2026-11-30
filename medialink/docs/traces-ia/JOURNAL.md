@@ -41,3 +41,16 @@ Vérifications : six templates Twig valides ; PHPUnit 6 tests/48 assertions ; ca
 Contrôles navigateur : fond photo chargé, quatre raccourcis, recherche/titre/sous-titre sur le hero, chevauchement 65 px, navigation fixe, menu mobile fonctionnel, aucune image cassée et aucun débordement horizontal.
 Recherche du hero soumise réellement vers /catalogue?q=jardins avec résultats ; 22 liens locaux répondent correctement ; aucune exception JavaScript.
 Limites explicites : les documents fictifs sans couverture conservent le remplacement local ; pas de bouton Connexion ni de lien Mon espace vers une route inexistante.
+
+## 2026-11-30 — Cinq blocs de gestion demandés
+Demande : finaliser connexion/sécurité, back-office, prêts/retours, FIFO/prolongations, pénalités/transferts.
+Créations : authentification MySQL, user checker, voter, protections des routes/session/CSRF, tableaux EasyAdmin, interfaces de circulation, espace personnel, services transactionnels et commande périodique d'expiration.
+Migration additive : justification des pénalités ; appliquée sur principale et test. Aucune purge ni recharge de fixtures.
+Contrôles : schéma synchronisé, conteneur valide, templates valides et audit sans vulnérabilité signalée.
+Tests réellement exécutés : 40 tests, 235 assertions ; métier, sécurité, formulaires, création de compte, horloge/changement d'heure et deux processus concurrents.
+Parcours testés : connexion/déconnexion, rôles, compte désactivé, CSRF invalide, IDOR, injection de rôle, mot de passe manquant, hachage, prêt, retour, paiement, réservations, FIFO, expiration, prolongation, perte, dégradation, transport et annulation.
+Erreurs corrigées pendant le développement : cache test obsolète ; assertions de redirection et de normalisation Cache-Control trop strictes ; remplacement d'un service horloge déjà initialisé ; mots de passe requis côté serveur ; redirection rapide perturbant une capture CDP.
+Captures : connexions réelles des trois rôles, espaces personnels, gestion et formulaires EasyAdmin ; vérifications des débordements sur desktop/mobile. Mot de passe local utilisé sans affichage.
+Les captures et résultats ont été examinés par l'agent ; aucune vérification personnelle de la candidate n'est inventée.
+Hors de ce périmètre : Open Library, statistiques avancées et livraison de production.
+Finition visuelle : contraste du logo EasyAdmin corrigé, tableaux de circulation défilants sur mobile ; capture après attente de la transition du menu, ouverture/fermeture du menu vérifiées. Derniers résultats conservés : 40 tests, 235 assertions. Les compteurs de la base principale ont été revérifiés sans rechargement.

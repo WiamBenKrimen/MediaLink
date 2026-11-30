@@ -15,6 +15,7 @@ services:
     volumes:
       - database_data:/var/lib/mysql
   app:
+    image: medialink-app
     build: .
     working_dir: /app
     environment:
@@ -33,6 +34,23 @@ services:
       - app_vendor:/app/vendor
       - app_bundles:/app/public/bundles
     command: php -S 0.0.0.0:8000 -t public
+  expirations:
+    image: medialink-app
+    working_dir: /app
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
+      APP_SECRET: ${APP_SECRET:?Definir APP_SECRET}
+      DATABASE_URL: mysql://medialink:${MYSQL_PASSWORD}@database:3306/mediatheque_db?serverVersion=8.4.0&charset=utf8mb4
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - app_var:/app/var
+      - app_vendor:/app/vendor
+    command: sh docker/expirer-reservations.sh
+    restart: unless-stopped
 volumes:
   database_data:
   app_var:

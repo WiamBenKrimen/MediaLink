@@ -1,43 +1,54 @@
 # MediaLink
-Sujet 4 du PFE Challenge EMC 2026 : gestion d'un réseau de deux médiathèques.
+Sujet 4 du PFE Challenge EMC 2026 : gestion d'un réseau de médiathèques.
+Code Symfony dans medialink/. Sources originales dans references/ (hors Git).
 
-Application Symfony dans medialink/. Sources originales dans references/ (hors Git).
-Stack : Symfony 7.4, PHP 8.5, MySQL 8.4, Doctrine, Twig, Bootstrap 5, JavaScript natif et Lucide. EasyAdmin est installé ; son back-office reste à implémenter.
+## Fonctionnalités disponibles
+- Accueil photographique et catalogue public : recherche titre/auteur/ISBN, filtres, tri, pagination, grille/liste, fiches et disponibilités MySQL.
+- Connexion/déconnexion, utilisateurs MySQL, rôles adhérent/bibliothécaire/administrateur, comptes désactivés refusés et limitation de connexion (5 échecs / 15 minutes).
+- Espace adhérent : emprunts, réservations et position FIFO, historique, pénalités, profil en lecture seule ; réservation, prolongation et annulation.
+- EasyAdmin : œuvres, éditions, exemplaires, contributeurs, contributions, adhérents, utilisateurs et rôles, formules et médiathèques.
+- Écrans spécifiques de circulation : abonnements, emprunts/retours, réservations, transferts et paiements de pénalités.
+- Règles transactionnelles : abonnement valide, quotas, priorités FIFO, prolongation unique, retours, pertes, dégradations justifiées et pénalités sans doublon.
+- Transfert demandé/en transit/reçu ; délai de retrait de 48 heures réelles démarrant à la réception effective.
+- Expiration automatique chaque minute via le service Docker expirations.
+- Suppressions destructives désactivées ; archivage des œuvres, désactivation des comptes et historique conservé.
 
-## Fonctionnel et vérifié
-- Accueil alimenté par MySQL : nouveautés, popularité réelle, médiathèques.
-- Catalogue : recherche titre/auteur/ISBN, filtres combinables, cinq tris, pagination, grille/liste.
-- Fiches : éditions, contributeurs et disponibilité des exemplaires par site.
-- Interface française, menu mobile, filtres Bootstrap offcanvas et couverture locale de remplacement.
-- Treize entités Doctrine, migration MySQL, contraintes CHECK et index conditionnels d'unicité.
-- Fixtures hors ligne : 300 œuvres, 400 éditions, 800 exemplaires, 150 contributeurs, 205 comptes, 3 formules et 500 emprunts.
-- Docker PHP/MySQL et persistance des données vérifiée après redémarrage.
-
-## Lancer
-Consulter [INSTALL.md](medialink/INSTALL.md) pour les secrets locaux et l'initialisation.
-```powershell
-cd medialink
+## Démarrage
+Depuis medialink/ :
+~~~powershell
 docker compose --env-file .env.local up --build -d
-```
-Après initialisation : http://localhost:8088/catalogue.
-Sur cette session, la base est déjà initialisée : ne pas recharger les fixtures.
+docker compose --env-file .env.local exec -T app php bin/console doctrine:migrations:migrate --no-interaction
+~~~
+La base de cette session est initialisée : ne pas recharger les fixtures.
+[Accueil](http://localhost:8088/) · [Connexion](http://localhost:8088/connexion) · [Administration](http://localhost:8088/admin) · [Mon espace](http://localhost:8088/mon-espace)
+
+Comptes : adherent@medialink.test, bibliothecaire@medialink.test, admin@medialink.test.
+Mot de passe : valeur locale DEMO_PASSWORD dans medialink/.env.local ; aucun mot de passe en clair dans Git.
+[Guide d'installation](medialink/INSTALL.md) · [Guide d'utilisation](medialink/docs/UTILISATION.md)
 
 ## Vérifications exécutées
-- Symfony 7.4.25 démarre.
-- Migration appliquée sur deux bases MySQL vides : principale et test distincte.
-- Mappings valides et schéma synchronisé, y compris les colonnes générées.
-- HTTP 200 : accueil, catalogue, catalogue filtré en liste et fiche.
-- PHPUnit : **6 tests, 48 assertions**, couvrant catalogue public, filtres, pagination, SQL paramétré, échappement Twig et fiche absente.
-- Six templates Twig valides ; scripts Composer réussis ; audit sans vulnérabilité signalée.
-- Captures Chrome examinées aux largeurs 1920, 1440, 1024, 768 et 390 px. Contrôles automatisés de débordement, menu et panneau mobile réussis.
-- Données inchangées après redémarrage MySQL : 300/400/800/205/500.
+- Symfony 7.4.25, PHP 8.5, MySQL 8.4 ; migrations sur bases principale et test distincte.
+- Doctrine : mappings valides et schéma synchronisé, colonnes générées incluses.
+- PHPUnit : **40 tests, 235 assertions**, incluant authentification, rôles, CSRF, données personnelles, CRUD adhérent, circulation et deux processus réellement concurrents.
+- Création d'un compte : mot de passe obligatoire, hachage vérifié, injection de rôle refusée.
+- Parcours des formulaires : emprunt, retour, paiement de pénalité.
+- Captures Chrome des espaces privés et formulaires après connexion des trois rôles ; contrôles desktop/mobile.
+- Expiration périodique démarrée et commande vérifiée dans les journaux.
+- Audit Composer sans vulnérabilité signalée ; validation du conteneur et des templates réussie.
+- Données existantes conservées ; aucune réinitialisation ni recharge des fixtures.
 
-## Limites et travaux restants
-Le projet complet n'est pas terminé et aucun des cinq niveaux n'est déclaré intégralement atteint.
-Restent : authentification et permissions, espace adhérent, CRUD EasyAdmin, services transactionnels de circulation, réservations FIFO, prolongations, pénalités, transferts, statistiques de gestion, Open Library, tests métier et livraison finale.
-Les fixtures ne contiennent pas encore les réservations, transferts et pénalités prévus.
-Les couvertures sont des remplacements locaux et les contenus de démonstration sont synthétiques.
-Le serveur PHP est destiné au développement local. Installation sur une machine propre et production non validées. Aucun dépôt GitHub publié.
+## Architecture
+Symfony 7.4, Doctrine ORM/DBAL, MySQL 8, Twig, Bootstrap 5, JavaScript natif, Lucide, EasyAdmin et PHPUnit.
+Treize entités métier. Les services utilisent des requêtes paramétrées et des transactions MySQL.
+TransactionMetier verrouille les sites dans un ordre stable avant les opérations de circulation et d'abonnement ; ce choix volontairement simple sérialise les écritures de ce petit réseau.
+
+## Limites et travaux hors de cette étape
+Open Library et import par lot, statistiques avancées/Chart.js et taux de rotation restent à développer.
+Les données fictives initiales ne sont pas enrichies automatiquement ; les réservations, transferts et pénalités peuvent être créés par les parcours opérationnels.
+Les couvertures absentes utilisent un remplacement local. La modification du profil personnel passe actuellement par le personnel.
+Le serveur PHP est destiné au développement local ; HTTPS et configuration d'hébergement de production restent à préparer.
+L'installation sur une machine indépendante propre et la publication du dépôt GitHub restent à réaliser.
+Aucun pourcentage global ni niveau EMC complet n'est revendiqué sans validation des éléments restants.
 
 ## Documents
-[Modèle](medialink/docs/MODELE.md) · [Décisions](medialink/docs/DECISIONS.md) · [Schéma exporté](medialink/docs/schema.sql) · [Journal IA](medialink/docs/traces-ia/JOURNAL.md)
+[Modèle](medialink/docs/MODELE.md) · [Décisions](medialink/docs/DECISIONS.md) · [Schéma](medialink/docs/schema.sql) · [Journal IA](medialink/docs/traces-ia/JOURNAL.md)

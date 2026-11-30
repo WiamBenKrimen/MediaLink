@@ -34,3 +34,18 @@ Les nouvelles exigences front complètent la mission globale ; aucune maquette �
 Dossier initial vide hors références. PHP et Composer absents du PATH, Git disponible, Docker Desktop opérationnel.
 Squelette installé via l'image composer:2, dépendances Symfony limitées à 7.4.*.
 Git initialisé à la racine, application dans medialink/. Aucune publication GitHub effectuée.
+
+## 2026-11-30 — Finalisation sécurité, gestion et circulation
+- Authentification Symfony par email MySQL ; CSRF avec session, déconnexion POST, cookies HttpOnly/SameSite et limitation de 5 échecs en 15 minutes.
+- Bibliothécaire : gestion du catalogue, des adhérents et de la circulation. Administrateur : utilisateurs/rôles, formules et médiathèques. Un compte désactivé perd l'accès.
+- CRUD sans suppression destructive. Les statuts de circulation, l'affectation des exemplaires et les historiques ne sont pas éditables librement.
+- Les bibliothécaires ne peuvent ni éditer un compte privilégié dans les adhérents ni injecter un champ roles. Le mot de passe est obligatoire à la création et haché avant stockage.
+- Services DBAL paramétrés sous TransactionMetier. Verrouillage des sites par id croissant avant les lectures métier ; les utilisateurs et exemplaires sont ensuite verrouillés pour les vérifications sensibles.
+- Cette sérialisation volontaire des écritures est adaptée au réseau de deux sites et évite les courses entre quotas, FIFO et transferts. Un découpage plus fin des verrous nécessiterait une nouvelle analyse de concurrence.
+- Deux tests démarrent réellement deux processus PHP et deux connexions MySQL : double prêt du même exemplaire et dépassement du quota ; une seule opération réussit dans chaque scénario.
+- Éligibilité à l'attribution : compte actif, rôle adhérent et abonnement valide. Le quota de prêt est contrôlé au retrait. Un réservant devenu inéligible est ignoré lors d'une nouvelle attribution ; l'historique est conservé.
+- Les 48 heures sont un intervalle réel (DateInterval PT48H), testé lors d'un changement d'heure. Le fuseau métier des dates est Africa/Casablanca.
+- Dégradation : montant positif et justification conservée via une migration additive. Perte : prix de remplacement s'il est renseigné. Aucun paiement bancaire.
+- Une annulation après départ du transfert ne téléporte pas le document : il reste en transit jusqu'à réception, puis revient dans la disponibilité/file locale.
+- La création d'un exemplaire EasyAdmin déclenche l'attribution aux réservations en attente dans la même transaction.
+- Aucun rechargement des fixtures ou changement des données existantes. Les nouveaux scénarios sont exercés dans la base MySQL distincte de test.

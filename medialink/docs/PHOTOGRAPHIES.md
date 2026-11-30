@@ -22,4 +22,4 @@ Aucune couverture sans lien avec l'œuvre n'a été substituée aux notices fict
 Les volumes des collections comptent les œuvres non archivées.
 Les volumes des sites comptent les œuvres distinctes ayant au moins un exemplaire dans le site ; plusieurs éditions ou exemplaires ne gonflent pas ce total.
 Les acquisitions et la popularité proviennent du repository existant.
-L'authentification n'étant pas encore implémentée, aucun lien de compte fictif n'est affiché. Le template est prêt à afficher les liens de compte correspondant au rôle lorsque leurs vraies routes existent.
+Les routes de connexion et des espaces privés existent désormais : les liens de compte correspondant au rôle sont actifs, avec déconnexion POST protégée.

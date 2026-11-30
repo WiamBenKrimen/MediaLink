@@ -43,4 +43,5 @@ Les treize mappings ont été validés et la migration appliquée sur deux bases
 Les colonnes générées et leurs index conditionnels sont représentés dans les mappings ; doctrine:schema:validate confirme la synchronisation.
 Les CHECK ont été ajoutés à la migration générée pour les valeurs de statut, les montants et les dates.
 docs/schema.sql est un export de la base réellement migrée.
-Les cycles de vie décrits ci-dessus constituent encore la conception des services à implémenter ; ils ne sont pas garantis par les interfaces actuelles.
+Les cycles de vie de circulation sont maintenant appliqués par les services transactionnels et leurs interfaces dédiées. Voir UTILISATION.md et les tests de circulation/concurrence.
+La migration additive Version20261130210000 ajoute Penalite.justification (texte nullable, 1 000 caractères maximum). Le schéma exporté est synchronisé avec les deux migrations réellement appliquées.
