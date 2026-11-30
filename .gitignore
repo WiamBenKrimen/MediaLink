@@ -1,0 +1,7 @@
+/references/
+/medialink/vendor/
+/medialink/var/
+/medialink/.env.local
+/medialink/.env.*.local
+/.idea/
+/.vscode/

@@ -1,0 +1,1345 @@
+# MISSION — DÉVELOPPEMENT COMPLET DU PROJET MEDIALINK
+
+Tu agis comme un ingénieur logiciel senior spécialisé en Symfony, PHP, MySQL, architecture logicielle, sécurité web, tests automatisés et UI/UX.
+
+Ta mission est de développer intégralement une application web professionnelle appelée **MediaLink**, dans le cadre du PFE Challenge 2026 d'Education Media Company (EMC).
+
+Le sujet sélectionné est exclusivement le sujet 4 : Gestion d'un réseau de médiathèques.
+
+Tu dois réellement créer les fichiers, écrire le code, exécuter les commandes nécessaires, installer les dépendances, générer les migrations, lancer les tests et corriger les erreurs. Ne te limite pas à proposer du code ou à expliquer ce qu'il faudrait faire.
+
+## 1. Sources de référence
+
+Avant toute modification :
+
+- Lire intégralement README.md de l'archive originale.
+- Lire md/00-demarche.md.
+- Lire md/sujet-4-mediatheque.md.
+- Examiner le fichier mediatheque_db.sql fourni.
+- Examiner les deux captures d'écran fournies pour le design.
+- Examiner l'environnement de développement et les éventuels fichiers existants.
+
+Le cahier des charges officiel est prioritaire sur toutes les propositions techniques de ce prompt.
+
+Le fichier SQL fourni est un modèle de référence. Corriger ses éventuelles incohérences et documenter les corrections. Les entités et migrations Doctrine doivent constituer la source de vérité de la base de données finale.
+
+Ne pas importer aveuglément le SQL avant de générer les migrations.
+
+## 2. Objectifs du projet
+
+Créer une application permettant de gérer un réseau de deux médiathèques de quartier comprenant des livres, des bandes dessinées et des DVD.
+
+Le réseau cible comprend environ 8 000 documents et 1 500 adhérents.
+
+L'application doit permettre :
+
+- La gestion du catalogue.
+- La gestion des adhérents.
+- La gestion des abonnements.
+- La gestion des emprunts.
+- La gestion des retours.
+- La gestion des prolongations.
+- La gestion des réservations.
+- La gestion des pénalités.
+- La gestion des transferts entre médiathèques.
+- La recherche publique de documents.
+- La consultation de l'espace personnel.
+- La consultation des statistiques.
+- L'importation de documents avec Open Library.
+
+Tous les parcours doivent être réellement fonctionnels.
+
+## 3. Technologies imposées
+
+Utiliser exclusivement :
+
+- Symfony 7.4.
+- PHP 8.3 ou une version compatible supérieure.
+- MySQL 8.
+- Doctrine ORM.
+- Doctrine Migrations.
+- Twig.
+- Bootstrap 5.
+- CSS personnalisé.
+- JavaScript natif ou Stimulus si utile.
+- Symfony Security.
+- Symfony Validator.
+- Symfony Forms.
+- Symfony HttpClient.
+- EasyAdmin pour les opérations CRUD adaptées.
+- DoctrineFixturesBundle.
+- PHPUnit.
+- Chart.js pour les statistiques.
+- Docker Compose.
+- Git et GitHub.
+
+Ne pas utiliser React, Angular, Vue.js, Laravel ou une architecture microservices.
+
+Construire une application monolithique Symfony avec une architecture MVC et une couche de services métier.
+
+Ne pas remplacer MySQL par MariaDB ou SQLite dans l'environnement principal.
+
+## 4. Langue et conventions de nommage
+
+Toute l'application doit être en français :
+
+- Interfaces utilisateur.
+- Messages de validation.
+- Messages d'erreur.
+- Boutons.
+- Documentation.
+- Noms des entités métier.
+- Noms des tables.
+- Noms des attributs métier.
+- Noms des méthodes métier.
+
+Conserver les conventions techniques standards de Symfony.
+
+Utiliser PascalCase pour les classes PHP, camelCase pour les méthodes et propriétés PHP, snake_case pour les tables et colonnes SQL.
+
+Ne pas utiliser d'accents dans les identifiants techniques.
+
+Le code doit être clair, pédagogique, maintenable et compréhensible par une développeuse débutante.
+
+Éviter les abstractions inutiles et les dépendances excessives.
+
+## 5. Architecture du projet
+
+Respecter la structure suivante, en l'adaptant aux conventions réelles de Symfony :
+
+```text
+medialink/
+├── assets/
+│   ├── styles/
+│   │   ├── app.css
+│   │   ├── admin.css
+│   │   ├── catalogue.css
+│   │   └── adherent.css
+│   ├── controllers/
+│   └── app.js
+├── config/
+│   ├── packages/
+│   ├── routes/
+│   └── services.yaml
+├── docs/
+│   ├── MODELE.md
+│   ├── DECISIONS.md
+│   └── schema.sql
+├── migrations/
+├── public/
+│   ├── images/
+│   └── index.php
+├── src/
+│   ├── Controller/
+│   │   ├── Admin/
+│   │   ├── Adherent/
+│   │   ├── AccueilController.php
+│   │   ├── CatalogueController.php
+│   │   └── SecurityController.php
+│   ├── Entity/
+│   ├── Repository/
+│   ├── Service/
+│   ├── Form/
+│   ├── Enum/
+│   ├── Security/
+│   ├── Exception/
+│   ├── Command/
+│   └── DataFixtures/
+├── templates/
+│   ├── accueil/
+│   ├── catalogue/
+│   ├── adherent/
+│   ├── admin/
+│   ├── security/
+│   ├── components/
+│   └── base.html.twig
+├── tests/
+│   ├── Unit/
+│   ├── Integration/
+│   └── Functional/
+├── docker/
+├── .env
+├── .env.example
+├── .gitignore
+├── compose.yaml
+├── Dockerfile
+├── composer.json
+├── composer.lock
+├── README.md
+└── INSTALL.md
+```
+
+Ne pas créer de fichiers vides uniquement pour respecter cette structure.
+
+## 6. Base de données MySQL 8
+
+Nom de la base : mediatheque_db.
+
+Utiliser InnoDB et UTF8MB4.
+
+Créer les treize entités métier suivantes :
+
+### Mediatheque
+
+- id
+- nom
+- adresse
+
+### Oeuvre
+
+- id
+- titre
+- description
+- typeDocument
+- archivee
+
+Types : LIVRE, BD, DVD.
+
+### Edition
+
+- id
+- oeuvre
+- isbn
+- editeur
+- anneePublication
+- langue
+- urlCouverture
+
+ISBN nullable pour les documents qui n'en possèdent pas.
+
+### Exemplaire
+
+- id
+- edition
+- mediatheque
+- codeBarres
+- statut
+- etatPhysique
+- prixRemplacement
+
+Statuts :
+
+- DISPONIBLE
+- EMPRUNTE
+- RESERVE
+- EN_TRANSIT
+- PERDU
+- INDISPONIBLE
+
+États physiques : BON, ABIME.
+
+### Contributeur
+
+- id
+- nom
+
+### Contribution
+
+- id
+- oeuvre
+- contributeur
+- edition nullable
+- roleContributeur
+
+Rôles : AUTEUR, TRADUCTEUR, ILLUSTRATEUR.
+
+Une contribution doit pouvoir représenter un auteur au niveau de l'œuvre et un traducteur ou illustrateur au niveau d'une édition.
+
+### Utilisateur
+
+- id
+- nom
+- prenom
+- email
+- motDePasse
+- roles
+- telephone
+- actif
+
+Implémenter les interfaces Symfony UserInterface et PasswordAuthenticatedUserInterface.
+
+### FormuleAbonnement
+
+- id
+- nom
+- maxEmprunts
+- dureePretJours
+
+### Abonnement
+
+- id
+- utilisateur
+- formule
+- dateDebut
+- dateFin
+
+### Emprunt
+
+- id
+- utilisateur
+- exemplaire
+- dateEmprunt
+- dateRetourPrevue
+- dateRetourEffective
+- statut
+- nbProlongations
+
+Statuts : EN_COURS, RETOURNE, PERDU.
+
+Calculer le retard à partir de la date de retour prévue.
+
+### Reservation
+
+- id
+- utilisateur
+- oeuvre
+- exemplaire nullable
+- mediathequeRetrait
+- dateReservation
+- dateDisponibilite
+- dateExpiration
+- statut
+
+Statuts :
+
+- EN_ATTENTE
+- ATTRIBUEE
+- DISPONIBLE
+- SATISFAITE
+- ANNULEE
+- EXPIREE
+
+### Penalite
+
+- id
+- emprunt
+- typePenalite
+- montant
+- dateCreation
+- datePaiement
+
+Types : RETARD, PERTE, DEGRADATION.
+
+### Transfert
+
+- id
+- exemplaire
+- mediathequeDepart
+- mediathequeArrivee
+- reservation nullable
+- dateDemande
+- dateEnvoi
+- dateReception
+- statut
+
+Statuts : DEMANDE, EN_TRANSIT, RECU, ANNULE.
+
+## 7. Relations et intégrité de la base
+
+Implémenter correctement toutes les associations Doctrine :
+
+- Une œuvre possède plusieurs éditions.
+- Une édition possède plusieurs exemplaires.
+- Une médiathèque contient plusieurs exemplaires.
+- Une œuvre possède plusieurs contributions.
+- Un contributeur possède plusieurs contributions.
+- Une contribution peut concerner une édition spécifique.
+- Un utilisateur possède plusieurs abonnements historiques.
+- Une formule possède plusieurs abonnements.
+- Un utilisateur possède plusieurs emprunts.
+- Un exemplaire possède plusieurs emprunts historiques.
+- Un utilisateur possède plusieurs réservations.
+- Une réservation concerne une œuvre.
+- Une réservation peut recevoir un exemplaire.
+- Une réservation possède une médiathèque de retrait.
+- Un emprunt peut générer plusieurs types de pénalités.
+- Un exemplaire peut avoir plusieurs transferts historiques.
+- Un transfert possède une médiathèque de départ et une médiathèque d'arrivée.
+- Un transfert peut être lié à une réservation.
+
+Ajouter les contraintes d'unicité, les index, les clés étrangères et les contraintes CHECK pertinentes.
+
+Garantir notamment :
+
+- Email unique.
+- Code-barres unique.
+- ISBN normalisé et unique lorsqu'il existe.
+- Aucun montant négatif.
+- Dates cohérentes.
+- Aucun double emprunt actif pour un exemplaire.
+- Aucune double réservation active du même utilisateur pour la même œuvre.
+- Aucun double transfert actif d'un exemplaire.
+- Aucune incohérence entre une œuvre et l'exemplaire attribué.
+- Aucune incohérence entre une contribution et son édition.
+
+Utiliser des colonnes générées et index uniques MySQL si nécessaire pour garantir l'unicité conditionnelle, en les intégrant proprement dans les migrations Doctrine.
+
+Vérifier que les futures migrations ne suppriment pas accidentellement ces contraintes.
+
+Pour les règles qui ne peuvent pas être garanties par une simple contrainte SQL, utiliser des transactions, des verrous et des services métier.
+
+Ne jamais désactiver les clés étrangères pour contourner une erreur métier.
+
+## 8. Niveau 1 — Catalogue et back-office
+
+Créer toutes les entités, repositories, migrations et données de démonstration.
+
+Développer un back-office permettant de gérer :
+
+- Les médiathèques.
+- Les œuvres.
+- Les éditions.
+- Les exemplaires.
+- Les contributeurs.
+- Les contributions.
+- Les adhérents.
+- Les formules d'abonnement.
+- Les abonnements.
+
+Utiliser EasyAdmin lorsque pertinent.
+
+Permettre la recherche, le tri et la pagination.
+
+Empêcher la suppression destructive des documents possédant un historique métier.
+
+Préférer l'archivage ou la désactivation.
+
+## 9. Données de démonstration
+
+Créer des fixtures déterministes et cohérentes comprenant au minimum :
+
+- 2 médiathèques.
+- 300 œuvres variées.
+- Environ 400 éditions.
+- Environ 800 exemplaires.
+- 150 contributeurs.
+- 200 adhérents fictifs.
+- 4 bibliothécaires.
+- 1 administrateur.
+- 3 formules d'abonnement.
+- Des abonnements actifs et expirés.
+- Environ 500 emprunts historiques et en cours.
+- Des emprunts en retard.
+- Des réservations en attente.
+- Des réservations attribuées.
+- Des transferts terminés et en cours.
+- Des pénalités payées et non payées.
+- Des documents jamais empruntés.
+
+Ne pas générer des situations incohérentes.
+
+Utiliser des couvertures de documents appropriées quand elles sont disponibles légalement via Open Library.
+
+Prévoir une couverture de remplacement locale.
+
+Les fixtures doivent fonctionner sans dépendre d'une connexion Internet.
+
+Créer des comptes de démonstration dont les mots de passe sont fournis ou générés via une configuration locale et jamais committés comme secrets réels.
+
+## 10. Niveau 2 — Services et règles métier
+
+Créer les services suivants :
+
+- AbonnementService.
+- EmpruntService.
+- ReservationService.
+- PenaliteService.
+- TransfertService.
+- StatistiqueService.
+- OpenLibraryService.
+
+### Gestion des abonnements
+
+Prévoir trois formules configurables pour la démonstration :
+
+Standard : 3 emprunts simultanés, 14 jours.
+
+Premium : 5 emprunts simultanés, 21 jours.
+
+Famille : 8 emprunts simultanés, 30 jours.
+
+Ces valeurs sont des hypothèses de conception et non des valeurs imposées par EMC.
+
+Vérifier qu'un utilisateur est actif, possède un rôle adhérent et un abonnement valide.
+
+Empêcher les chevauchements incohérents d'abonnements.
+
+### Gestion des emprunts
+
+Lors d'un nouvel emprunt :
+
+1. Vérifier le rôle et l'état du compte.
+2. Vérifier l'abonnement.
+3. Vérifier le quota d'emprunts simultanés.
+4. Vérifier l'état physique et la disponibilité de l'exemplaire.
+5. Vérifier les éventuelles réservations prioritaires.
+6. Calculer la date de retour selon la formule.
+7. Créer l'emprunt.
+8. Modifier le statut de l'exemplaire.
+9. Valider l'ensemble dans une transaction.
+
+Utiliser un verrouillage transactionnel approprié pour empêcher deux emprunts simultanés du même exemplaire et le dépassement concurrent du quota.
+
+### Gestion des retours
+
+Lors d'un retour :
+
+- Enregistrer la date effective.
+- Calculer les éventuelles pénalités.
+- Terminer l'emprunt.
+- Examiner la file d'attente des réservations.
+- Attribuer l'exemplaire au premier réservant éligible.
+- Si aucune réservation n'existe, rendre l'exemplaire disponible.
+- Si le document est abîmé, appliquer le traitement correspondant.
+- Si un transfert est nécessaire, créer le transfert.
+
+Toutes les modifications doivent être atomiques.
+
+### Prolongations
+
+Autoriser une prolongation seulement lorsqu'aucune réservation active d'un autre adhérent n'attend l'œuvre concernée.
+
+Vérifier également la validité de l'emprunt et de l'abonnement.
+
+Calculer la nouvelle échéance.
+
+Incrémenter le compteur de prolongations.
+
+Documenter les hypothèses complémentaires concernant la durée et le nombre maximal de prolongations.
+
+### Réservations FIFO
+
+Une réservation porte sur une œuvre, pas obligatoirement sur une édition ou un exemplaire particulier.
+
+Traiter les réservations selon la date de création puis l'identifiant en cas d'égalité.
+
+Lorsqu'un exemplaire est disponible :
+
+- Identifier le premier réservant éligible.
+- Attribuer l'exemplaire.
+- Déterminer si un transfert est nécessaire.
+- Mettre le document à disposition dans le site choisi.
+
+Un document réservé reste mis de côté pendant 48 heures à partir de sa mise à disposition effective.
+
+En cas d'expiration ou d'annulation, attribuer l'exemplaire au réservant suivant.
+
+Créer une commande Symfony pour traiter les expirations.
+
+Prévoir son exécution périodique et documenter son fonctionnement.
+
+Empêcher le contournement de la file d'attente.
+
+### Pénalités
+
+Appliquer une pénalité de retard configurable, avec 2 MAD par jour comme valeur de démonstration.
+
+Calculer correctement le nombre de jours de retard.
+
+Ne jamais générer deux fois la même pénalité de retard pour un même emprunt.
+
+Gérer les exemplaires perdus et dégradés.
+
+Pour une perte, utiliser le prix de remplacement lorsqu'il est renseigné.
+
+Pour une dégradation, permettre au bibliothécaire d'indiquer un montant justifié.
+
+Conserver l'historique des pénalités et des paiements.
+
+Ne pas intégrer de paiement bancaire réel.
+
+### Transferts
+
+Permettre le transfert d'un exemplaire entre les deux médiathèques.
+
+Étapes :
+
+DEMANDE → EN_TRANSIT → RECU.
+
+Permettre l'annulation uniquement dans les situations cohérentes.
+
+Un exemplaire en transit ne peut pas être emprunté.
+
+Mettre à jour sa médiathèque lors de la réception.
+
+Pour un transfert lié à une réservation, mettre le document à disposition du réservant après réception.
+
+## 11. Niveau 3 — Authentification et rôles
+
+Créer trois rôles :
+
+- ROLE_ADMIN
+- ROLE_BIBLIOTHECAIRE
+- ROLE_ADHERENT
+
+Un visiteur non connecté peut consulter le catalogue public.
+
+### Administrateur
+
+Accès complet à la gestion du réseau :
+
+- Utilisateurs et rôles.
+- Médiathèques.
+- Formules d'abonnement.
+- Catalogue.
+- Emprunts.
+- Réservations.
+- Pénalités.
+- Transferts.
+- Statistiques.
+- Importation Open Library.
+
+### Bibliothécaire
+
+Accès aux opérations quotidiennes :
+
+- Catalogue.
+- Adhérents et abonnements.
+- Emprunts et retours.
+- Prolongations.
+- Réservations.
+- Pénalités.
+- Transferts.
+- Statistiques.
+- Importation Open Library.
+
+Ne peut pas attribuer le rôle administrateur.
+
+### Adhérent
+
+Accès uniquement à ses propres informations :
+
+- Profil.
+- Abonnement.
+- Prêts en cours.
+- Réservations.
+- Historique.
+- Pénalités.
+- Demandes de prolongation.
+- Réservation de documents.
+- Annulation de ses propres réservations.
+
+Ne jamais autoriser un adhérent à enregistrer lui-même un retour physique ou un emprunt nécessitant une validation du bibliothécaire.
+
+## 12. Niveau 3 — Design UI/UX
+
+Créer une interface originale nommée MediaLink.
+
+S'inspirer précisément des deux images de référence fournies :
+
+- CERN Library Catalogue pour le catalogue.
+- Brooklyn Public Library pour l'espace personnel.
+
+Ne pas copier leurs logos ou identités de marque.
+
+Conserver les principes d'organisation, de simplicité et de lisibilité.
+
+### Design system
+
+- Police : Inter avec fallback système.
+- Couleur principale : #192D40.
+- Couleur d'accent : #0F766E.
+- Arrière-plan : #F5F6F8.
+- Surfaces : #FFFFFF.
+- Texte : #273444.
+- Bordures : #E2E8F0.
+- Espacements cohérents.
+- Bordures arrondies modérées, environ 6 à 10 px.
+- Ombres très légères.
+- Icônes linéaires cohérentes.
+- Design responsive.
+- Contrastes accessibles.
+- Navigation clavier.
+- États focus visibles.
+
+Éviter :
+
+- Les dégradés décoratifs excessifs.
+- Les énormes titres.
+- Les illustrations futuristes.
+- Les emojis comme icônes principales.
+- Les animations inutiles.
+- Les cartes géantes.
+- Les designs génériques de landing pages.
+- Les effets visuels qui donnent une impression artificielle.
+
+Créer un produit institutionnel moderne, crédible et agréable à utiliser quotidiennement.
+
+### Page d'accueil
+
+Créer une page simple avec :
+
+- Logo MediaLink.
+- Navigation vers le catalogue.
+- Présentation courte du réseau.
+- Barre de recherche principale.
+- Sélection de documents récents.
+- Présentation des deux médiathèques.
+- Pied de page sobre.
+
+Ne pas construire une landing page marketing trop chargée.
+
+### Catalogue public
+
+Reproduire l'organisation générale de la capture CERN.
+
+En haut :
+
+- Barre de navigation.
+- Logo MediaLink.
+- Lien Catalogue.
+- Lien Médiathèques.
+- Bouton Connexion ou Mon espace.
+
+Sous la navigation :
+
+- Grande barre de recherche fonctionnelle.
+
+Colonne gauche :
+
+- Filtres par type : Livre, BD, DVD.
+- Filtres par médiathèque.
+- Filtres par disponibilité.
+- Filtres par langue lorsque disponibles.
+- Bouton de réinitialisation.
+
+Zone principale :
+
+- Nombre réel de résultats.
+- Sélecteur de tri.
+- Pagination.
+- Boutons d'affichage en grille ou en liste.
+- Grille de 4 à 5 documents sur desktop.
+- Grille responsive sur mobile.
+
+Chaque document contient :
+
+- Couverture.
+- Type de document.
+- Titre.
+- Auteur ou contributeurs.
+- Édition.
+- Année.
+- Disponibilité réelle.
+- Lien vers la fiche détaillée.
+
+Utiliser des couvertures de taille cohérente.
+
+Limiter les longs titres sans empêcher l'accès au titre complet.
+
+Les filtres, le tri, la recherche et la pagination doivent réellement fonctionner côté serveur.
+
+### Fiche détaillée d'un document
+
+Afficher :
+
+- Couverture.
+- Titre.
+- Description.
+- Auteurs et contributeurs.
+- Éditions.
+- ISBN.
+- Langue.
+- Informations éditoriales.
+- Disponibilité par médiathèque.
+- Nombre d'exemplaires disponibles.
+- Bouton de réservation pour un adhérent connecté.
+- Invitation à se connecter pour un visiteur.
+
+Afficher les éventuels messages de réservation et la disponibilité réelle.
+
+### Page de connexion
+
+Créer une page professionnelle et minimaliste avec :
+
+- Logo.
+- Email.
+- Mot de passe.
+- Bouton Se connecter.
+- Messages d'erreur accessibles.
+- Retour vers le catalogue.
+
+### Espace adhérent
+
+S'inspirer précisément de la capture Brooklyn Public Library.
+
+Afficher :
+
+- Bonjour, prénom.
+- Formule d'abonnement.
+- Date d'expiration.
+- Nombre de prêts utilisés sur le quota disponible.
+
+Navigation par onglets :
+
+- Mes emprunts.
+- Mes réservations.
+- Historique.
+- Mes pénalités.
+- Mon profil.
+
+Dans Mes emprunts, afficher des cartes en trois colonnes sur ordinateur.
+
+Chaque carte contient :
+
+- Date limite de retour.
+- Couverture.
+- Titre.
+- Auteur.
+- Type de document.
+- Code-barres.
+- Médiathèque.
+- Statut.
+- Nombre de prolongations.
+- Bouton Prolonger, si autorisé.
+
+Afficher clairement les emprunts en retard.
+
+Dans Mes réservations, afficher :
+
+- Titre.
+- Couverture.
+- Position dans la file.
+- Médiathèque de retrait.
+- Statut.
+- Date d'expiration si disponible.
+- Bouton Annuler.
+
+Dans Historique, afficher les anciens emprunts avec leurs dates.
+
+Dans Mes pénalités, distinguer les pénalités payées et non payées.
+
+Toutes les données doivent provenir de MySQL.
+
+Ne jamais utiliser de tableaux de données statiques dans les templates finaux.
+
+### Back-office
+
+Créer un back-office cohérent avec le design MediaLink.
+
+Menu latéral :
+
+- Tableau de bord.
+- Catalogue.
+- Œuvres.
+- Éditions.
+- Exemplaires.
+- Contributeurs.
+- Adhérents.
+- Abonnements.
+- Emprunts.
+- Réservations.
+- Pénalités.
+- Transferts.
+- Import ISBN.
+- Statistiques.
+- Utilisateurs, pour l'administrateur.
+
+Afficher les informations sous forme de tableaux professionnels avec :
+
+- Recherche.
+- Filtres.
+- Pagination.
+- Actions contextuelles.
+- Statuts lisibles.
+- Formulaires accessibles.
+- Messages de confirmation.
+
+Créer des interfaces spécifiques pour les opérations sensibles plutôt que de simples CRUD permettant de modifier librement les statuts.
+
+### Tableau de bord
+
+Afficher les indicateurs calculés à partir de la base :
+
+- Nombre d'œuvres.
+- Nombre d'exemplaires.
+- Nombre d'adhérents actifs.
+- Nombre de prêts en cours.
+- Nombre de prêts en retard.
+- Nombre de réservations.
+- Nombre de transferts en cours.
+- Pénalités non payées.
+
+Inclure les statistiques explicitement demandées :
+
+- Taux de rotation.
+- Documents les plus empruntés.
+- Documents jamais empruntés.
+
+Définir et documenter la formule du taux de rotation, son unité et sa période de calcul.
+
+Utiliser Chart.js pour les graphiques réellement utiles.
+
+## 13. Sécurité obligatoire
+
+Appliquer les bonnes pratiques OWASP adaptées au projet.
+
+- Hacher les mots de passe avec Symfony PasswordHasher et l'algorithme auto.
+- Ne jamais stocker de mot de passe en clair.
+- Protéger tous les formulaires sensibles contre le CSRF.
+- Ne pas utiliser GET pour les opérations modifiant des données.
+- Utiliser les requêtes paramétrées de Doctrine.
+- Conserver l'échappement automatique Twig.
+- Ne pas utiliser raw pour des données utilisateur non contrôlées.
+- Valider les données côté serveur.
+- Vérifier systématiquement les permissions.
+- Mettre en place Symfony Voters pour les ressources personnelles.
+- Empêcher les accès IDOR.
+- Empêcher l'élévation de privilèges.
+- Empêcher la modification de rôles via des formulaires non autorisés.
+- Activer la limitation des tentatives de connexion.
+- Utiliser des cookies de session sécurisés selon l'environnement.
+- Utiliser HttpOnly et SameSite.
+- Prévoir HTTPS en production.
+- Désactiver le mode debug en production.
+- Ajouter les en-têtes de sécurité adaptés, sans casser le fonctionnement de l'interface.
+- Ne pas exposer les erreurs techniques aux utilisateurs.
+- Utiliser des transactions et des verrous pour les opérations concurrentes.
+- Conserver les secrets dans les variables d'environnement.
+- Ne jamais committer .env.local ou des identifiants confidentiels.
+- Ne jamais journaliser les mots de passe ou les données sensibles.
+- Vérifier et auditer les dépendances.
+- Restreindre les appels HTTP aux services Open Library autorisés.
+- Ne pas accepter une URL arbitraire fournie par un utilisateur pour effectuer un appel serveur.
+
+La sécurité ne doit pas reposer uniquement sur le masquage des boutons dans l'interface.
+
+## 14. Niveau 4 — Open Library
+
+Intégrer l'API gratuite Open Library.
+
+Permettre au bibliothécaire de rechercher une édition à partir de son ISBN.
+
+Récupérer lorsque disponibles :
+
+- Titre.
+- Auteurs.
+- Éditeur.
+- Année de publication.
+- Langue.
+- Couverture.
+
+Fonctionnement :
+
+1. Saisie et normalisation de l'ISBN.
+2. Validation de l'ISBN.
+3. Appel de l'API.
+4. Prévisualisation des informations.
+5. Validation ou correction manuelle.
+6. Enregistrement dans le catalogue.
+
+Ne pas écraser automatiquement les données existantes.
+
+Gérer les doublons.
+
+Gérer les réponses incomplètes.
+
+Gérer les erreurs réseau, timeouts et indisponibilités.
+
+Permettre l'importation par lot à partir d'une liste d'ISBN ou d'un CSV.
+
+Respecter les limites raisonnables d'utilisation de l'API.
+
+Afficher un rapport d'importation avec les réussites, les doublons et les erreurs.
+
+Tester l'intégration en simulant les réponses HTTP.
+
+Les tests ne doivent pas dépendre d'une connexion Internet réelle.
+
+## 15. Tests automatisés
+
+Créer de véritables tests PHPUnit.
+
+Tester au minimum :
+
+### Emprunts
+
+- Emprunt valide.
+- Abonnement expiré.
+- Quota dépassé.
+- Exemplaire indisponible.
+- Compte désactivé.
+- Réservation appartenant à un autre adhérent.
+- Double emprunt simultané.
+- Retour valide.
+- Retour avec réservation en attente.
+
+### Réservations
+
+- Création d'une réservation.
+- Respect FIFO.
+- Égalité des dates.
+- Double réservation refusée.
+- Attribution d'un exemplaire.
+- Annulation.
+- Expiration.
+- Attribution au réservant suivant.
+- Réservation intersite.
+
+### Prolongations
+
+- Prolongation autorisée.
+- Prolongation refusée lorsqu'un autre adhérent attend.
+- Prolongation d'un emprunt terminé refusée.
+
+### Pénalités
+
+- Aucun retard.
+- Plusieurs jours de retard.
+- Document perdu.
+- Document abîmé.
+- Absence de génération en double.
+- Paiement d'une pénalité.
+
+### Transferts
+
+- Demande valide.
+- Départ.
+- Réception.
+- Mise à jour de la localisation.
+- Transfert vers le même site refusé.
+- Double transfert refusé.
+- Emprunt d'un document en transit refusé.
+
+### Sécurité
+
+- Accès public au catalogue.
+- Accès anonyme interdit aux espaces privés.
+- Adhérent interdit dans le back-office.
+- Bibliothécaire interdit dans la gestion des rôles administrateurs.
+- Accès aux informations d'un autre adhérent refusé.
+- Protection CSRF sur les opérations sensibles.
+
+### Open Library
+
+- ISBN valide.
+- ISBN invalide.
+- Réponse API incomplète.
+- ISBN déjà existant.
+- Erreur réseau.
+- Importation par lot.
+
+Utiliser une base MySQL de test distincte de la base principale.
+
+Ne pas remplacer les tests d'intégration MySQL par SQLite lorsque les contraintes spécifiques à MySQL sont importantes.
+
+Exécuter les tests et corriger réellement les erreurs.
+
+Ne jamais inventer de résultats de tests.
+
+## 16. Niveau 5 — Docker
+
+Créer un environnement Docker complet comprenant :
+
+- PHP compatible avec Symfony 7.4.
+- Serveur web.
+- Composer.
+- Extensions PHP nécessaires.
+- MySQL 8.
+- Volumes persistants.
+- Réseau interne.
+- Healthchecks.
+- Configuration via variables d'environnement.
+
+L'application doit pouvoir être installée et lancée par une commande documentée, idéalement :
+
+```bash
+docker compose up --build
+```
+
+Prévoir l'installation des dépendances, la création de la base, l'exécution des migrations et l'installation contrôlée des données de démonstration.
+
+Ne pas recharger automatiquement les fixtures en effaçant la base à chaque redémarrage.
+
+Éviter l'utilisation de root MySQL dans l'application.
+
+Utiliser un compte MySQL dédié avec les permissions nécessaires.
+
+Séparer les privilèges de migration des privilèges d'exécution lorsque possible.
+
+Prévoir phpMyAdmin uniquement comme outil facultatif de développement.
+
+Vérifier la persistance des données après redémarrage.
+
+Créer INSTALL.md avec :
+
+- Prérequis.
+- Commandes d'installation.
+- Configuration des variables.
+- Lancement de l'application.
+- Initialisation des données.
+- Comptes de démonstration.
+- Lancement des tests.
+- Traitement des réservations expirées.
+- Dépannage des erreurs courantes.
+
+Tester l'installation depuis un environnement isolé et propre si possible.
+
+Ne pas affirmer qu'une installation sur une machine propre a réussi si elle n'a pas été réellement testée.
+
+## 17. Documentation obligatoire
+
+Créer README.md avec :
+
+- Nom et présentation du projet.
+- Sujet sélectionné.
+- Technologies.
+- Fonctionnalités.
+- Niveaux réellement atteints.
+- Prérequis.
+- Installation.
+- Commandes de lancement.
+- Tests.
+- Limites connues.
+- Fonctionnalités restant à faire.
+
+Créer docs/MODELE.md avec :
+
+- Diagramme ERD Mermaid.
+- Les treize entités.
+- Cardinalités.
+- Clés primaires et étrangères.
+- Contraintes d'intégrité.
+- Justification des choix.
+- Explication des cycles de vie.
+
+Créer docs/DECISIONS.md sous forme de journal daté des décisions réellement prises.
+
+Répondre explicitement aux cinq questions officielles d'EMC :
+
+1. Deux éditions d'un même roman sont-elles la même œuvre ?
+
+Réponse proposée : oui, elles sont associées à une œuvre commune.
+
+2. Un adhérent peut-il réserver un document disponible uniquement dans l'autre site ?
+
+Réponse proposée : oui, avec transfert vers la médiathèque de retrait choisie.
+
+3. Combien de temps un document réservé reste-t-il mis de côté ?
+
+Réponse proposée : 48 heures après sa mise à disposition effective.
+
+4. Comment représenter les auteurs multiples, les traducteurs et illustrateurs ?
+
+Réponse proposée : entité Contributeur et entité Contribution permettant de préciser le rôle et la portée de la contribution.
+
+5. Que faire lorsque Open Library renvoie des informations incomplètes ou différentes ?
+
+Réponse proposée : prévisualisation, correction humaine, gestion des doublons et interdiction d'écraser automatiquement les données existantes.
+
+Justifier ces décisions.
+
+Documenter aussi les règles supplémentaires : pénalités, formules d'abonnement, prolongations, archivage, transactions et stratégies de verrouillage.
+
+Créer .env.example sans aucun secret réel.
+
+Créer INSTALL.md.
+
+Créer docs/schema.sql à partir du schéma final ou le synchroniser avec celui-ci.
+
+## 18. Historique Git obligatoire
+
+L'historique Git représente 15 points dans le barème EMC.
+
+Ne pas générer tout le projet avant le premier commit.
+
+Créer le dépôt Git dès le squelette Symfony.
+
+Si un dépôt existe déjà, examiner son historique et préserver tout le travail existant.
+
+Effectuer des commits réels après chaque étape cohérente.
+
+Exemples de messages :
+
+```text
+chore: initialiser le squelette Symfony
+docs: definir le modele de donnees initial
+feat: creer les entites du catalogue
+feat: ajouter les entites utilisateurs et abonnements
+feat: modeliser les emprunts reservations et transferts
+feat: ajouter les migrations et contraintes MySQL
+feat: generer les donnees de demonstration
+feat: implementer le back-office du catalogue
+feat: implementer les regles des emprunts
+test: couvrir les regles des emprunts
+feat: implementer les reservations FIFO
+feat: ajouter les penalites et les transferts
+test: couvrir les transactions metier
+feat: securiser les comptes et les roles
+feat: developper le catalogue public
+feat: developper espace adherent
+feat: ajouter les statistiques
+feat: integrer Open Library
+test: couvrir la securite et importation
+chore: configurer environnement Docker
+docs: finaliser le guide installation
+fix: corriger les anomalies de validation finale
+```
+
+Adapter les messages à ce qui a réellement été effectué.
+
+Ne jamais fabriquer, antidater ou réécrire l'historique.
+
+Ne pas utiliser squash, rebase ou push --force.
+
+Ne pas créer de faux commits.
+
+Ne pas publier de secrets.
+
+Le dépôt GitHub doit être public et appartenir à mon compte.
+
+Si l'accès GitHub nécessite une authentification ou une action de ma part, demander uniquement cette action nécessaire, sans inventer de lien ou de résultat.
+
+## 19. Traces d'utilisation de l'IA
+
+Le challenge accorde jusqu'à 15 points bonus pour les traces IA.
+
+Conserver les prompts utilisés et les décisions techniques réellement prises.
+
+Tenir un journal de développement indiquant :
+
+- Ce qui a été demandé à l'IA.
+- Ce qui a été généré.
+- Les vérifications effectuées.
+- Les erreurs identifiées.
+- Les corrections réalisées.
+- Les choix qui nécessitent une validation humaine.
+
+Ne jamais inventer de conversation ou de vérification humaine.
+
+Préparer une structure pour l'archive des traces IA avec LISEZMOI.md contenant :
+
+- Les outils réellement utilisés.
+- Leur rôle.
+- Le contenu réel de l'archive.
+- Les enseignements à compléter et valider par moi-même.
+
+Ne pas exposer de secrets ou de données personnelles dans ces traces.
+
+## 20. Note conceptuelle
+
+Préparer un brouillon synthétique d'une seule page, à valider personnellement par moi.
+
+Il doit couvrir :
+
+- Pourquoi le sujet médiathèque.
+- Comment le besoin a été découpé.
+- Les grands choix de conception.
+- L'ordre de développement.
+- La place de l'IA.
+- Les améliorations envisageables avec une semaine supplémentaire.
+
+Ne pas inventer mes motivations personnelles ou des vérifications que je n'ai pas réalisées.
+
+## 21. Plan d'exécution obligatoire
+
+Avancer dans cet ordre :
+
+Phase 1 : analyser les sources et vérifier l'environnement.
+
+Phase 2 : initialiser Symfony et Git, effectuer le premier commit.
+
+Phase 3 : concevoir et documenter le modèle de données.
+
+Phase 4 : créer les entités Doctrine, les relations et les migrations.
+
+Phase 5 : créer les fixtures et le back-office.
+
+Phase 6 : programmer les services métier et leurs tests.
+
+Phase 7 : sécuriser l'authentification et les permissions.
+
+Phase 8 : développer le catalogue public et l'espace adhérent.
+
+Phase 9 : créer les statistiques.
+
+Phase 10 : intégrer Open Library.
+
+Phase 11 : configurer Docker.
+
+Phase 12 : exécuter les tests et corriger les anomalies.
+
+Phase 13 : finaliser les documents et préparer les livrables.
+
+À la fin de chaque phase :
+
+- Expliquer brièvement ce qui a été réalisé.
+- Afficher les fichiers importants créés ou modifiés.
+- Exécuter les vérifications pertinentes.
+- Corriger les erreurs avant de continuer.
+- Effectuer un commit ciblé.
+- Mettre à jour l'avancement.
+
+Continuer de manière autonome lorsqu'aucune décision humaine essentielle n'est nécessaire.
+
+En cas de blocage, expliquer précisément le problème et proposer une solution compatible avec le cahier des charges.
+
+Privilégier trois niveaux complètement fonctionnels plutôt que cinq niveaux superficiels.
+
+## 22. Validation finale
+
+Avant de considérer le projet comme terminé, vérifier réellement :
+
+- Installation des dépendances.
+- Version de Symfony.
+- Connexion MySQL 8.
+- Validité des mappings Doctrine.
+- Exécution des migrations sur une base vide.
+- Chargement des fixtures.
+- Fonctionnement des trois rôles.
+- Recherche dans le catalogue.
+- Filtres et pagination.
+- Emprunts et retours.
+- Respect du quota.
+- Réservations FIFO.
+- Prolongations.
+- Pénalités.
+- Transferts.
+- Expiration des réservations.
+- Importation ISBN.
+- Importation par lot.
+- Statistiques réelles.
+- Sécurité des accès.
+- Tests automatisés.
+- Installation Docker.
+- Persistance des données.
+- Responsive desktop et mobile.
+- Absence de secrets dans Git.
+- Cohérence entre migrations et documentation.
+
+Si des outils de navigation ou de tests visuels sont disponibles, ouvrir réellement les pages principales et examiner leur rendu.
+
+Ne pas déclarer une fonctionnalité terminée simplement parce qu'un fichier correspondant existe.
+
+## 23. Critères de qualité
+
+Je veux un projet :
+
+- Fonctionnel.
+- Sécurisé.
+- Professionnel.
+- Moderne.
+- Responsive.
+- Bien documenté.
+- Facile à installer.
+- Facile à comprendre.
+- Cohérent avec le cahier des charges.
+- Présentable devant un recruteur.
+
+Aucun bouton fictif.
+
+Aucune fonctionnalité simulée dans le produit final.
+
+Aucune statistique codée en dur.
+
+Aucune page principale vide.
+
+Aucune erreur ignorée.
+
+Aucun mot de passe réel dans Git.
+
+Aucune technologie inutile.
+
+Ne prétends jamais que le projet est parfait ou que tous les tests passent sans preuves d'exécution.
+
+Commence maintenant par lire les fichiers fournis, vérifier l'environnement et initialiser le projet selon les étapes définies.

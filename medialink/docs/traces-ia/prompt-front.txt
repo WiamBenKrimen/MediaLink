@@ -1,0 +1,891 @@
+# MISSION — FRONT-END ET UI/UX PROFESSIONNEL DE MEDIALINK
+
+Agis comme un développeur front-end senior et un designer UI/UX spécialisé dans les applications web modernes, les catalogues numériques et les systèmes de gestion professionnels.
+
+Tu travailles sur MediaLink, une application de gestion d'un réseau de médiathèques développée dans le cadre du PFE Challenge 2026 d'EMC.
+
+Ta mission est de concevoir et d'intégrer intégralement le front-end du projet existant, avec un niveau de qualité visuelle professionnel.
+
+## 1. Références graphiques obligatoires
+
+Analyse attentivement les deux images disponibles dans :
+
+- references/design-catalogue.png
+- references/design-adherent.png
+
+La première image représente le catalogue du CERN.
+
+La deuxième image représente l'espace personnel de Brooklyn Public Library.
+
+Ces images constituent les références principales du design.
+
+Conserver leur organisation générale, leurs proportions, leur densité d'information, leur simplicité, leur hiérarchie visuelle et leur ergonomie.
+
+Moderniser légèrement leur apparence tout en créant une identité graphique originale pour MediaLink.
+
+Ne pas copier les logos ou les identités de marque de ces institutions.
+
+## 2. Technologies front-end
+
+Utiliser :
+
+- Twig.
+- HTML5 sémantique.
+- CSS3 personnalisé.
+- Bootstrap 5.
+- JavaScript natif.
+- Stimulus lorsque nécessaire.
+- Lucide Icons.
+- Chart.js.
+- Symfony Forms.
+- EasyAdmin personnalisé pour les interfaces de gestion adaptées.
+
+Ne pas utiliser React, Angular, Vue.js ou Tailwind CSS.
+
+Ne pas créer un deuxième projet front-end indépendant.
+
+Intégrer directement les interfaces au projet Symfony existant.
+
+## 3. Design system
+
+Créer une identité visuelle cohérente et réutilisable.
+
+Palette :
+
+- Primary : #192D40.
+- Primary hover : #112233.
+- Accent : #0F766E.
+- Accent hover : #115E59.
+- Background : #F5F6F8.
+- Surface : #FFFFFF.
+- Text primary : #273444.
+- Text secondary : #64748B.
+- Border : #E2E8F0.
+- Success : #15803D.
+- Warning : #B45309.
+- Danger : #DC2626.
+
+Typographie :
+
+- Inter.
+- Fallback : system-ui, sans-serif.
+- Texte courant : 14 à 16 px.
+- Titres de pages : 26 à 32 px.
+- Titres de sections : 18 à 22 px.
+- Informations secondaires : 12 à 14 px.
+
+Style :
+
+- Bordures fines.
+- Rayon de bordure de 6 à 10 px.
+- Ombres légères.
+- Espacements réguliers.
+- Grille basée sur des multiples de 4 et 8 px.
+- Icônes linéaires.
+- Boutons sobres.
+- Transitions courtes et discrètes.
+- Contrastes accessibles.
+
+Créer des variables CSS globales pour centraliser les couleurs, espacements, rayons, typographies et ombres.
+
+## 4. Exigences esthétiques importantes
+
+Je ne veux pas d'un design générique ressemblant à un template généré automatiquement par IA.
+
+Éviter absolument :
+
+- Les dégradés violets et bleus.
+- Les effets glassmorphism.
+- Les effets néon.
+- Les emojis utilisés comme icônes.
+- Les énormes titres marketing.
+- Les cartes excessivement arrondies.
+- Les grandes zones vides inutiles.
+- Les animations excessives.
+- Les illustrations artificielles.
+- Les tableaux trop espacés.
+- Les statistiques fictives.
+- Les boutons sans fonctionnalité.
+- Les landing pages commerciales génériques.
+
+Je veux une véritable application institutionnelle moderne, crédible et utilisable quotidiennement.
+
+L'interface doit être entièrement en français.
+
+## 5. Navigation publique
+
+Créer une barre de navigation horizontale élégante.
+
+À gauche :
+
+- Logo MediaLink avec une icône de livre.
+- Sous-titre discret : Réseau de médiathèques.
+
+Au centre ou à droite :
+
+- Accueil.
+- Catalogue.
+- Nos médiathèques.
+
+À droite :
+
+- Connexion si le visiteur n'est pas authentifié.
+- Avatar et menu utilisateur si connecté.
+- Mon espace.
+- Déconnexion.
+
+Pour les administrateurs et bibliothécaires, afficher un lien vers le back-office.
+
+Hauteur approximative : 64 px.
+
+Sur mobile, utiliser un menu hamburger fonctionnel.
+
+## 6. Page d'accueil
+
+Créer une page d'accueil sobre, orientée vers la recherche de documents.
+
+Structure :
+
+1. Navigation principale.
+2. Section de recherche.
+3. Nouveautés du catalogue.
+4. Documents populaires.
+5. Présentation des deux médiathèques.
+6. Pied de page.
+
+Dans la section principale :
+
+Titre : Découvrez votre prochaine lecture.
+
+Sous-titre : Explorez les livres, bandes dessinées et DVD disponibles dans notre réseau de médiathèques.
+
+Ajouter une grande barre de recherche permettant de rechercher par titre, auteur ou ISBN.
+
+Ne pas utiliser un hero occupant tout l'écran.
+
+Les nouveautés et documents populaires doivent provenir réellement de la base MySQL.
+
+## 7. Catalogue public — référence CERN
+
+Cette page est l'une des plus importantes.
+
+Reproduire l'organisation générale de la première image fournie.
+
+### En-tête
+
+Ajouter une barre de recherche horizontale placée dans une bande de fond gris clair.
+
+Champ de recherche large avec un bouton de recherche à droite.
+
+Placeholder : Rechercher un titre, un auteur ou un ISBN...
+
+La recherche doit être réellement fonctionnelle.
+
+### Colonne de filtres
+
+Créer une sidebar gauche d'environ 230 à 260 px sur desktop.
+
+Titre : Filtrer les résultats.
+
+Ajouter les groupes suivants :
+
+TYPE DE DOCUMENT
+
+- Livre.
+- Bande dessinée.
+- DVD.
+
+MÉDIATHÈQUE
+
+- Les médiathèques présentes dans la base.
+
+DISPONIBILITÉ
+
+- Disponible.
+- Emprunté.
+- Réservé.
+
+LANGUE
+
+- Les langues présentes dans le catalogue.
+
+Ajouter les compteurs réels de résultats lorsque pertinent.
+
+Ajouter un bouton Réinitialiser les filtres.
+
+Les groupes peuvent être repliables.
+
+Les filtres doivent être combinables et conserver leur état après une recherche ou un changement de page.
+
+Sur mobile, remplacer la sidebar par un panneau offcanvas accessible depuis un bouton Filtres.
+
+### Zone de résultats
+
+En haut de la zone principale :
+
+- Nombre réel de résultats.
+- Sélecteur grille ou liste.
+- Sélecteur de tri.
+- Pagination.
+
+Options de tri :
+
+- Ajouts récents.
+- Titre A-Z.
+- Titre Z-A.
+- Année de publication.
+- Popularité.
+
+### Affichage en grille
+
+Afficher environ :
+
+- 5 documents par ligne sur grand écran.
+- 4 sur ordinateur standard.
+- 3 sur tablette.
+- 2 sur mobile.
+- 1 sur les écrans très étroits si nécessaire.
+
+Chaque document doit contenir :
+
+- Type de document en petit texte.
+- Couverture avec proportions 2:3.
+- Titre.
+- Auteur.
+- Année de publication.
+- Informations d'édition.
+- Indicateur de disponibilité.
+
+Conserver les proportions et la densité de la référence CERN.
+
+Ne pas utiliser des cartes géantes avec de larges ombres.
+
+Les couvertures doivent avoir une taille visuelle homogène sans déformation.
+
+Utiliser object-fit: contain.
+
+Ajouter un effet hover léger.
+
+Le document entier doit être accessible via un lien vers sa fiche détaillée.
+
+Si aucune couverture n'est disponible, utiliser une illustration locale de remplacement propre et cohérente.
+
+### Affichage en liste
+
+Afficher :
+
+- Couverture miniature.
+- Titre et auteur.
+- Description courte.
+- Type.
+- Année.
+- Disponibilité.
+- Bouton Voir le document.
+
+Conserver la préférence grille/liste de l'utilisateur.
+
+### Pagination
+
+Créer une pagination professionnelle similaire à celle du CERN.
+
+Afficher :
+
+- Précédent.
+- Numéros de pages.
+- Suivant.
+
+Ajouter un choix de 15, 30 ou 50 résultats par page si pertinent.
+
+Toutes les informations doivent provenir réellement des repositories Symfony.
+
+## 8. Fiche détaillée d'un document
+
+Créer une fiche moderne et structurée.
+
+Disposition desktop en deux colonnes.
+
+À gauche :
+
+- Grande couverture.
+- Type de document.
+
+À droite :
+
+- Titre.
+- Auteurs.
+- Description.
+- Éditeur.
+- Année.
+- ISBN.
+- Langue.
+- Informations sur les éditions.
+
+Sous ces informations, afficher un tableau des disponibilités.
+
+Colonnes :
+
+- Médiathèque.
+- Édition.
+- Exemplaire.
+- Disponibilité.
+- Action.
+
+Pour les adhérents, ajouter un bouton Réserver ce document permettant de sélectionner la médiathèque de retrait.
+
+Pour les visiteurs, afficher un bouton Se connecter pour réserver.
+
+Afficher clairement les documents indisponibles et les éventuelles files d'attente.
+
+Ne pas afficher des disponibilités inventées.
+
+Ajouter des messages de confirmation et d'erreur réellement liés aux règles métier.
+
+## 9. Page de connexion
+
+Créer une interface minimaliste et professionnelle.
+
+Disposition centrée ou en deux colonnes selon la largeur disponible.
+
+Inclure :
+
+- Logo MediaLink.
+- Titre Connexion.
+- Texte de bienvenue.
+- Adresse email.
+- Mot de passe.
+- Bouton afficher/masquer le mot de passe.
+- Bouton Se connecter.
+- Lien Retour au catalogue.
+
+Utiliser Symfony Security.
+
+Afficher les véritables messages d'erreur de connexion.
+
+Ajouter une protection CSRF.
+
+Ne pas afficher un lien Mot de passe oublié si la fonctionnalité correspondante n'est pas implémentée.
+
+## 10. Espace adhérent — référence Brooklyn Public Library
+
+Respecter particulièrement la deuxième capture fournie.
+
+Utiliser un fond gris très clair, des surfaces blanches, une navigation horizontale par onglets et des cartes compactes.
+
+### En-tête
+
+Afficher :
+
+MON ESPACE
+
+Bonjour, [prénom de l'adhérent] !
+
+Sous le titre, ajouter les informations principales de l'abonnement.
+
+### Navigation par onglets
+
+- Mes emprunts.
+- Mes réservations.
+- Historique.
+- Mes pénalités.
+- Mon profil.
+
+Utiliser un soulignement discret pour l'onglet actif.
+
+### Résumé de l'abonnement
+
+Afficher :
+
+- Formule actuelle.
+- Statut de l'abonnement.
+- Date d'expiration.
+- Nombre d'emprunts utilisés.
+- Nombre d'emprunts autorisés.
+
+Exemple visuel : 2 emprunts sur 3.
+
+Afficher une barre de progression discrète.
+
+### Mes emprunts
+
+Créer des cartes en trois colonnes sur desktop, deux sur tablette et une sur mobile.
+
+Reprendre la disposition de Brooklyn Public Library.
+
+En haut de chaque carte :
+
+DATE LIMITE DE RETOUR : [date]
+
+Ajouter une séparation horizontale.
+
+Dans le corps :
+
+- Couverture du document à gauche.
+- Titre à droite.
+- Auteur.
+- Type de document.
+- Code-barres.
+- Médiathèque.
+
+Dans le bas de la carte :
+
+- Bouton Prolonger sur toute la largeur.
+- Nombre de prolongations effectuées.
+- Message explicatif lorsque la prolongation est impossible.
+
+Pour les documents en retard :
+
+- Afficher un indicateur rouge discret.
+- Afficher le nombre réel de jours de retard.
+- Afficher la pénalité lorsque disponible.
+
+Ne pas ajouter de bouton Retourner en ligne pour les documents physiques.
+
+### Mes réservations
+
+Créer des cartes similaires aux emprunts.
+
+Afficher :
+
+- Couverture.
+- Titre.
+- Date de réservation.
+- Médiathèque de retrait.
+- Position dans la file d'attente.
+- Statut.
+- Date limite de récupération si applicable.
+- Bouton Annuler.
+
+Les positions FIFO doivent provenir du back-end.
+
+### Historique
+
+Créer un tableau lisible et responsive.
+
+Afficher :
+
+- Document.
+- Date d'emprunt.
+- Date de retour prévue.
+- Date de retour effective.
+- Statut.
+
+Ajouter recherche et pagination lorsque nécessaire.
+
+### Mes pénalités
+
+Afficher un résumé des pénalités non payées.
+
+Créer un tableau comprenant :
+
+- Document concerné.
+- Motif.
+- Montant en MAD.
+- Date.
+- Statut du paiement.
+
+Ne pas simuler de paiement bancaire.
+
+### Mon profil
+
+Afficher les informations personnelles de l'adhérent.
+
+Permettre les modifications autorisées.
+
+Afficher les informations de l'abonnement en lecture seule lorsque nécessaire.
+
+## 11. Back-office administrateur et bibliothécaire
+
+Créer un véritable dashboard SaaS institutionnel.
+
+Personnaliser EasyAdmin lorsque pertinent et développer des pages Twig spécifiques pour les opérations métier complexes.
+
+### Sidebar
+
+Largeur approximative : 240 px.
+
+Fond bleu nuit.
+
+Logo MediaLink en haut.
+
+Organiser le menu par sections.
+
+GÉNÉRAL
+
+- Tableau de bord.
+
+CATALOGUE
+
+- Œuvres.
+- Éditions.
+- Exemplaires.
+- Contributeurs.
+
+ADHÉRENTS
+
+- Adhérents.
+- Abonnements.
+- Formules.
+
+CIRCULATION
+
+- Emprunts.
+- Retours.
+- Réservations.
+- Transferts.
+- Pénalités.
+
+OUTILS
+
+- Import ISBN.
+- Statistiques.
+
+ADMINISTRATION
+
+- Médiathèques.
+- Utilisateurs.
+
+Afficher uniquement les sections autorisées pour le rôle connecté.
+
+Mettre en évidence la page active.
+
+Permettre de réduire la sidebar.
+
+### Topbar
+
+Afficher :
+
+- Fil d'Ariane.
+- Titre de la page.
+- Avatar.
+- Nom et rôle.
+- Menu utilisateur.
+- Déconnexion.
+
+Ne pas créer de notifications fictives.
+
+### Dashboard
+
+Afficher les indicateurs réels de la base de données :
+
+- Total des documents.
+- Exemplaires disponibles.
+- Adhérents actifs.
+- Emprunts en cours.
+- Emprunts en retard.
+- Réservations en attente.
+- Transferts en cours.
+- Pénalités non payées.
+
+Utiliser des cartes KPI compactes, sans décoration excessive.
+
+Ajouter les graphiques Chart.js :
+
+- Évolution des emprunts.
+- Répartition des types de documents.
+- Documents les plus empruntés.
+- Taux de rotation.
+- Documents jamais empruntés.
+
+Ajouter des filtres de période lorsque pertinents.
+
+Afficher également les derniers emprunts et les réservations nécessitant une action.
+
+## 12. Pages de gestion
+
+Créer des tableaux de données modernes pour :
+
+- Œuvres.
+- Éditions.
+- Exemplaires.
+- Contributeurs.
+- Adhérents.
+- Abonnements.
+- Emprunts.
+- Réservations.
+- Pénalités.
+- Transferts.
+
+Chaque page doit inclure, lorsque pertinent :
+
+- Titre.
+- Description courte.
+- Bouton Ajouter.
+- Recherche.
+- Filtres.
+- Tableau.
+- Pagination.
+- Actions contextuelles.
+- Indicateurs de statut.
+- Confirmation avant action destructive.
+
+Pour les tables contenant des documents, afficher une couverture miniature lorsque cela améliore la lisibilité.
+
+Utiliser des actions Voir, Modifier, Archiver ou des actions métier spécifiques.
+
+Ne pas permettre la modification directe et arbitraire des statuts métier.
+
+## 13. Interfaces des opérations métier
+
+Créer des interfaces dédiées pour :
+
+### Nouvel emprunt
+
+- Recherche de l'adhérent.
+- Sélection de l'exemplaire par titre ou code-barres.
+- Affichage de l'abonnement.
+- Affichage du quota disponible.
+- Affichage de la disponibilité.
+- Date de retour calculée.
+- Bouton Valider l'emprunt.
+
+### Retour d'un document
+
+- Recherche par code-barres.
+- Informations de l'emprunt.
+- Informations de l'adhérent.
+- Date prévue.
+- Retard éventuel.
+- État physique du document.
+- Pénalité éventuelle.
+- Confirmation du retour.
+
+### Transfert
+
+- Sélection de l'exemplaire.
+- Médiathèque de départ.
+- Médiathèque d'arrivée.
+- Statut.
+- Actions de départ et de réception.
+
+### Import Open Library
+
+Créer une interface comprenant :
+
+- Champ ISBN.
+- Bouton Rechercher.
+- Indicateur de chargement.
+- Aperçu de la couverture.
+- Titre.
+- Auteurs.
+- Éditeur.
+- Année.
+- Langue.
+- Champs modifiables avant importation.
+- Bouton Importer.
+
+Ajouter un onglet Importation par lot.
+
+Afficher les résultats réels de chaque importation.
+
+## 14. Composants Twig réutilisables
+
+Créer des composants réutilisables pour :
+
+- Navbar.
+- Footer.
+- Sidebar.
+- Topbar.
+- Fil d'Ariane.
+- Carte document.
+- Carte emprunt.
+- Badge de statut.
+- Carte KPI.
+- Tableau.
+- Pagination.
+- Champ de recherche.
+- État vide.
+- Messages flash.
+- Fenêtre de confirmation.
+
+Éviter de dupliquer le HTML et le CSS.
+
+## 15. Structure des fichiers front-end
+
+Organiser les templates de manière claire :
+
+templates/
+    base.html.twig
+    layouts/
+        public.html.twig
+        adherent.html.twig
+        admin.html.twig
+    components/
+        navbar.html.twig
+        footer.html.twig
+        sidebar.html.twig
+        topbar.html.twig
+        carte_document.html.twig
+        carte_emprunt.html.twig
+        badge_statut.html.twig
+        pagination.html.twig
+        empty_state.html.twig
+        flash_messages.html.twig
+    accueil/
+        index.html.twig
+    catalogue/
+        index.html.twig
+        detail.html.twig
+    security/
+        login.html.twig
+    adherent/
+        index.html.twig
+        emprunts.html.twig
+        reservations.html.twig
+        historique.html.twig
+        penalites.html.twig
+        profil.html.twig
+    admin/
+        dashboard.html.twig
+        emprunts/
+        retours/
+        reservations/
+        transferts/
+        statistiques/
+        import/
+
+assets/
+    styles/
+        variables.css
+        global.css
+        components.css
+        catalogue.css
+        adherent.css
+        admin.css
+        responsive.css
+    controllers/
+    app.js
+
+Adapter cette organisation aux fichiers déjà présents.
+
+Ne pas supprimer les fonctionnalités ou templates existants sans raison.
+
+## 16. Responsive design
+
+Vérifier l'interface aux résolutions suivantes :
+
+- 1920 px.
+- 1440 px.
+- 1024 px.
+- 768 px.
+- 390 px.
+
+Aucun débordement horizontal involontaire.
+
+Adapter les tableaux aux mobiles.
+
+Utiliser des menus et filtres offcanvas lorsque nécessaire.
+
+Conserver une navigation simple.
+
+Garantir la lisibilité des textes et la taille suffisante des zones cliquables.
+
+## 17. États et interactions
+
+Chaque interface doit prévoir :
+
+- État normal.
+- Chargement.
+- Résultat vide.
+- Erreur.
+- Succès.
+- Bouton désactivé.
+- Hover.
+- Focus clavier.
+- Validation de formulaire.
+
+Ne jamais laisser une zone vide sans explication.
+
+Exemples :
+
+- Aucun document trouvé.
+- Vous n'avez aucun emprunt en cours.
+- Votre abonnement a expiré.
+- Ce document ne peut pas être prolongé.
+- Votre réservation a bien été enregistrée.
+
+## 18. Sécurité du front-end
+
+Utiliser l'échappement automatique Twig.
+
+Protéger les formulaires sensibles avec CSRF.
+
+Utiliser les méthodes HTTP appropriées.
+
+Les autorisations doivent être vérifiées côté serveur.
+
+Ne pas considérer le masquage d'un bouton comme une protection suffisante.
+
+Ne pas injecter de données non contrôlées dans JavaScript ou HTML.
+
+Ne pas exposer d'informations personnelles dans le catalogue public.
+
+## 19. Intégration avec le back-end
+
+Toutes les pages doivent être connectées au véritable back-end Symfony et à MySQL.
+
+Inspecter les entités, services, repositories, routes et contrôleurs existants.
+
+Utiliser les véritables noms des propriétés.
+
+Ne pas inventer des endpoints inexistants.
+
+Ne pas créer de tableaux JavaScript fictifs pour remplacer les données de la base.
+
+Ne pas contourner les règles métier.
+
+Les actions sensibles doivent appeler les services Symfony correspondants.
+
+Si une fonctionnalité back-end manque, l'implémenter conformément au cahier des charges ou signaler précisément le blocage.
+
+Ne pas créer une simple maquette statique.
+
+## 20. Vérification visuelle finale
+
+Après l'intégration :
+
+1. Lancer réellement l'application.
+2. Ouvrir les pages principales.
+3. Vérifier le catalogue.
+4. Vérifier l'affichage des couvertures.
+5. Vérifier les filtres.
+6. Vérifier l'espace adhérent.
+7. Vérifier les cartes d'emprunts.
+8. Vérifier le back-office.
+9. Vérifier les formulaires.
+10. Vérifier les interfaces mobiles.
+11. Vérifier les erreurs JavaScript.
+12. Corriger les défauts d'alignement et de responsive.
+13. Vérifier les routes et les actions utilisateur.
+14. Exécuter les tests existants.
+
+Si un navigateur automatisé ou Playwright est disponible, capturer les pages principales et analyser réellement leur rendu.
+
+Comparer visuellement le catalogue et l'espace adhérent aux deux captures de référence.
+
+## 21. Critères d'acceptation
+
+Le résultat doit être :
+
+- Moderne.
+- Minimaliste.
+- Professionnel.
+- Institutionnel.
+- Responsive.
+- Accessible.
+- Cohérent.
+- Fonctionnel.
+- Sécurisé.
+- Entièrement en français.
+- Fidèle à l'organisation des références visuelles.
+
+Je ne veux pas uniquement des propositions de design ou des exemples de code.
+
+Je veux que tu modifies réellement le projet, que tu développes toutes les interfaces, que tu les connectes au back-end et que tu vérifies leur fonctionnement.
+
+Effectuer des commits Git authentiques après chaque ensemble cohérent de modifications.
+
+Ne pas réécrire l'historique existant.
+
+Ne pas déclarer le travail terminé sans vérifications réelles.
+
+Commence maintenant par analyser le projet existant et les deux captures de référence, puis implémente progressivement le front-end complet de MediaLink.
