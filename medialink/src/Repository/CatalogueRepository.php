@@ -1,0 +1,64 @@
+<?php
+declare(strict_types=1);
+namespace App\Repository;
+use Doctrine\DBAL\Connection;
+
+final class CatalogueRepository
+{
+    public function __construct(private Connection $connexion) {}
+
+    public function rechercher(array $f): array
+    {
+        $conditions = ['o.archivee = 0'];
+        $parametres = [];
+        if ($f['q'] !== '') {
+            $conditions[] = "(o.titre LIKE :q OR EXISTS (SELECT 1 FROM edition e WHERE e.oeuvre_id=o.id AND e.isbn LIKE :q) OR EXISTS (SELECT 1 FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=o.id AND a.nom LIKE :q))";
+            $parametres['q'] = '%'.$f['q'].'%';
+        }
+        if ($f['type'] !== '') {
+            $conditions[] = 'o.type_document=:type';
+            $parametres['type'] = $f['type'];
+        }
+        $sousConditions = ['e.oeuvre_id=o.id'];
+        foreach (['site' => 'x.mediatheque_id', 'statut' => 'x.statut', 'langue' => 'e.langue'] as $cle => $colonne) {
+            if ($f[$cle] !== '' && $f[$cle] !== 0) {
+                $sousConditions[] = $colonne.'=:'.$cle;
+                $parametres[$cle] = $f[$cle];
+            }
+        }
+        if (count($sousConditions) > 1) {
+            $conditions[] = 'EXISTS (SELECT 1 FROM edition e JOIN exemplaire x ON x.edition_id=e.id WHERE '.implode(' AND ', $sousConditions).')';
+        }
+        $where = implode(' AND ', $conditions);
+        $total = (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM oeuvre o WHERE '.$where, $parametres);
+        $pages = max(1, (int) ceil($total / $f['taille']));
+        $page = min($pages, $f['page']);
+        $tris = ['recent'=>'o.id DESC','titre'=>'o.titre ASC','titre_desc'=>'o.titre DESC','annee'=>'annee DESC, o.id DESC','populaire'=>'popularite DESC, o.id DESC'];
+        $sql = "SELECT o.*,
+            (SELECT MIN(e.url_couverture) FROM edition e WHERE e.oeuvre_id=o.id) couverture,
+            (SELECT MAX(e.annee_publication) FROM edition e WHERE e.oeuvre_id=o.id) annee,
+            (SELECT MIN(e.editeur) FROM edition e WHERE e.oeuvre_id=o.id) editeur,
+            (SELECT GROUP_CONCAT(DISTINCT a.nom ORDER BY a.nom SEPARATOR ', ') FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=o.id AND c.role_contributeur='AUTEUR') auteurs,
+            (SELECT COUNT(*) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id AND x.statut='DISPONIBLE' AND x.etat_physique='BON') disponibles,
+            (SELECT COUNT(*) FROM emprunt p JOIN exemplaire x ON x.id=p.exemplaire_id JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id) popularite
+            FROM oeuvre o WHERE ".$where.' ORDER BY '.$tris[$f['tri']].' LIMIT '.$f['taille'].' OFFSET '.(($page-1)*$f['taille']);
+        return ['documents'=>$this->connexion->fetchAllAssociative($sql,$parametres),'total'=>$total,'page'=>$page,'pages'=>$pages];
+    }
+    public function mediatheques(): array
+    {
+        return $this->connexion->fetchAllAssociative('SELECT id,nom,adresse FROM mediatheque ORDER BY nom');
+    }
+    public function langues(): array
+    {
+        return $this->connexion->fetchFirstColumn("SELECT DISTINCT langue FROM edition WHERE langue IS NOT NULL AND langue<>'' ORDER BY langue");
+    }
+    public function detail(int $id): ?array
+    {
+        $o=$this->connexion->fetchAssociative('SELECT * FROM oeuvre WHERE id=? AND archivee=0',[$id]);
+        if (!$o) { return null; }
+        $o['editions']=$this->connexion->fetchAllAssociative('SELECT * FROM edition WHERE oeuvre_id=? ORDER BY annee_publication DESC,id',[$id]);
+        $o['contributions']=$this->connexion->fetchAllAssociative('SELECT a.nom,c.role_contributeur FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=? ORDER BY c.id',[$id]);
+        $o['exemplaires']=$this->connexion->fetchAllAssociative('SELECT x.code_barres,x.statut,m.nom mediatheque,e.editeur,e.annee_publication FROM exemplaire x JOIN edition e ON e.id=x.edition_id JOIN mediatheque m ON m.id=x.mediatheque_id WHERE e.oeuvre_id=? ORDER BY m.nom,x.code_barres',[$id]);
+        return $o;
+    }
+}

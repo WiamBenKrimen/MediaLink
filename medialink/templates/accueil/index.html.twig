@@ -1,0 +1,9 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<section class="search-hero"><div class="container"><p class="eyebrow">LE RÉSEAU MEDIALINK</p><h1>Découvrez votre prochaine lecture.</h1><p>Explorez les livres, bandes dessinées et DVD de nos médiathèques.</p><form action="{{ path('catalogue') }}" method="get" class="search-bar"><label class="sr-only" for="recherche">Titre, auteur ou ISBN</label><input id="recherche" type="search" name="q" placeholder="Rechercher un titre, un auteur ou un ISBN…"><button type="submit">Rechercher</button></form></div></section>
+<div class="container">
+<section class="section"><div class="section-heading"><div><p class="eyebrow">À DÉCOUVRIR</p><h2>Les nouveautés du catalogue</h2></div><a href="{{ path('catalogue') }}">Tout le catalogue →</a></div><div class="document-grid">{% for document in nouveautes %}{% include 'components/carte_document.html.twig' %}{% else %}<p class="empty-state">Le catalogue ne contient pas encore de documents.</p>{% endfor %}</div></section>
+<section class="section"><div class="section-heading"><div><p class="eyebrow">VOS DÉCOUVERTES</p><h2>Les documents les plus empruntés</h2></div></div><div class="document-grid">{% for document in populaires %}{% include 'components/carte_document.html.twig' %}{% else %}<p class="empty-state">Les documents populaires apparaîtront après les premiers emprunts.</p>{% endfor %}</div></section>
+<section class="section" id="mediatheques"><p class="eyebrow">PROCHES DE VOUS</p><h2>Nos médiathèques</h2><div class="site-grid">{% for m in mediatheques %}<article class="site-card"><h3>{{ m.nom }}</h3><p>{{ m.adresse }}</p><a href="{{ path('catalogue',{site:m.id}) }}">Consulter les documents de ce site →</a></article>{% else %}<p class="empty-state">Les informations des médiathèques seront prochainement disponibles.</p>{% endfor %}</div></section>
+</div>
+{% endblock %}

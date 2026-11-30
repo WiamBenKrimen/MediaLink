@@ -1,0 +1,7 @@
+<article class="document-card">
+<span class="document-type">{{ document.type_document == 'BD' ? 'Bande dessinée' : (document.type_document == 'DVD' ? 'DVD' : 'Livre') }}</span>
+<a class="document-link" href="{{ path('catalogue_detail', {id: document.id}) }}"><div class="cover-wrap"><img class="cover" src="{{ document.couverture ?: asset('images/couverture.svg') }}" data-fallback="{{ asset('images/couverture.svg') }}" alt="Couverture de {{ document.titre }}" loading="lazy" width="120" height="180"></div><h3 title="{{ document.titre }}">{{ document.titre }}</h3></a>
+<p class="document-author">{{ document.auteurs ?: 'Auteur non renseigné' }}</p><p class="document-meta">{{ document.annee ?: 'Année non renseignée' }}{% if document.editeur %} · {{ document.editeur }}{% endif %}</p>
+{% if mode_liste|default(false) %}<p class="document-description">{{ document.description|default('')|slice(0,200) }}</p>{% endif %}
+<span class="availability {{ document.disponibles > 0 ? 'available' : 'unavailable' }}"><span aria-hidden="true"></span>{{ document.disponibles > 0 ? 'Disponible' : 'Indisponible actuellement' }}</span>
+</article>

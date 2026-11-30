@@ -1,0 +1,9 @@
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Pagination du catalogue">
+{% if page > 1 %}<a href="{{ path('catalogue', filtres|merge({page:page-1})) }}" rel="prev">Précédent</a>{% endif %}
+{% for numero in 1..pages %}
+{% if numero == 1 or numero == pages or (numero >= page-2 and numero <= page+2) %}<a href="{{ path('catalogue', filtres|merge({page:numero})) }}" {% if numero == page %}aria-current="page"{% endif %}>{{ numero }}</a>{% elseif numero == page-3 or numero == page+3 %}<span aria-hidden="true">…</span>{% endif %}
+{% endfor %}
+{% if page < pages %}<a href="{{ path('catalogue', filtres|merge({page:page+1})) }}" rel="next">Suivant</a>{% endif %}
+</nav>
+{% endif %}

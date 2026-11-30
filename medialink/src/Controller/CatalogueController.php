@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+namespace App\Controller;
+use App\Repository\CatalogueRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class CatalogueController extends AbstractController
+{
+    #[Route('/', name:'accueil', methods:['GET'])]
+    public function accueil(CatalogueRepository $catalogue): Response
+    {
+        $f=['q'=>'','type'=>'','site'=>0,'statut'=>'','langue'=>'','tri'=>'recent','page'=>1,'taille'=>5];
+        $nouveautes=$catalogue->rechercher($f);
+        $f['tri']='populaire';
+        $populaires=array_filter($catalogue->rechercher($f)['documents'],fn(array $d)=>(int)$d['popularite']>0);
+        return $this->render('accueil/index.html.twig',['nouveautes'=>$nouveautes['documents'],'populaires'=>$populaires,'mediatheques'=>$catalogue->mediatheques()]);
+    }
+    #[Route('/catalogue', name:'catalogue', methods:['GET'])]
+    public function index(Request $requete, CatalogueRepository $catalogue): Response
+    {
+        $q=$requete->query;
+        $choix=static function(string $cle,array $valeurs,string $defaut='') use($q): string {
+            $valeur=$q->getString($cle,$defaut);
+            return in_array($valeur,$valeurs,true)?$valeur:$defaut;
+        };
+        $taille=$q->getInt('taille',15);
+        $f=['q'=>mb_substr(trim($q->getString('q')),0,200),
+            'type'=>$choix('type',['LIVRE','BD','DVD']),
+            'statut'=>$choix('statut',['DISPONIBLE','EMPRUNTE','RESERVE']),
+            'site'=>max(0,$q->getInt('site')),
+            'langue'=>mb_substr($q->getString('langue'),0,30),
+            'tri'=>$choix('tri',['recent','titre','titre_desc','annee','populaire'],'recent'),
+            'taille'=>in_array($taille,[15,30,50],true)?$taille:15,
+            'page'=>max(1,$q->getInt('page',1)),
+            'vue'=>$choix('vue',['grille','liste'],'grille')];
+        return $this->render('catalogue/index.html.twig',$catalogue->rechercher($f)+['filtres'=>$f,'mediatheques'=>$catalogue->mediatheques(),'langues'=>$catalogue->langues()]);
+    }
+    #[Route('/catalogue/{id}',name:'catalogue_detail',requirements:['id'=>'\d+'],methods:['GET'])]
+    public function detail(int $id,CatalogueRepository $catalogue): Response
+    {
+        $o=$catalogue->detail($id);
+        if ($o===null) { throw $this->createNotFoundException('Ce document est introuvable.'); }
+        return $this->render('catalogue/detail.html.twig',['oeuvre'=>$o]);
+    }
+}
