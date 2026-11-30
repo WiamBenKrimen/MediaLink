@@ -14,3 +14,16 @@ document.querySelectorAll('form').forEach(formulaire => {
     formulaire.addEventListener('submit', () => formulaire.setAttribute('aria-busy', 'true'));
 });
 if (window.lucide) window.lucide.createIcons();
+
+document.querySelector('[data-password-toggle]')?.addEventListener('click', event => {
+    const bouton = event.currentTarget;
+    const champ = document.getElementById(bouton.getAttribute('aria-controls'));
+    const afficher = champ.type === 'password';
+    champ.type = afficher ? 'text' : 'password';
+    bouton.textContent = afficher ? 'Masquer' : 'Afficher';
+    bouton.setAttribute('aria-pressed', String(afficher));
+});
+document.addEventListener('submit', event => {
+    const message = event.target.dataset.confirm;
+    if (message && !window.confirm(message)) { event.preventDefault(); event.stopImmediatePropagation(); }
+}, true);

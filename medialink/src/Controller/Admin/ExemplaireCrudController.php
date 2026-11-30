@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+namespace App\Controller\Admin;
+use App\Entity\Exemplaire;
+use EasyCorp\Bundle\EasyAdminBundle\Field\{IdField,TextField,TextareaField,BooleanField,ChoiceField,AssociationField,IntegerField,UrlField};
+final class ExemplaireCrudController extends CrudSecuriseController
+{
+    public static function getEntityFqcn(): string { return Exemplaire::class; }
+    public function configureFields(string $pageName): iterable
+    {
+        yield IdField::new('id')->hideOnForm();
+        yield AssociationField::new('edition','Édition')->setFormTypeOption('disabled',$pageName==='edit');
+        yield AssociationField::new('mediatheque','Médiathèque')->setFormTypeOption('disabled',$pageName==='edit');
+        yield TextField::new('codeBarres','Code-barres');
+        yield TextField::new('prixRemplacement','Prix de remplacement (MAD)')->setRequired(false);
+        yield TextField::new('statut','Statut')->hideOnForm();
+        yield TextField::new('etatPhysique','État physique')->hideOnForm();
+    }
+    public function createEntity(string $entityFqcn): ?object { return (new \App\Entity\Exemplaire())->setStatut('DISPONIBLE')->setEtatPhysique('BON'); }
+
+    public function __construct(private \App\Service\TransactionMetier $transaction, private \App\Service\ReservationService $reservations) {}
+    public function persistEntity(\Doctrine\ORM\EntityManagerInterface $entityManager, object $entityInstance): void
+    {
+        $this->transaction->executer(function () use ($entityManager, $entityInstance) {
+            parent::persistEntity($entityManager, $entityInstance);
+            $this->reservations->attribuer($entityInstance->getEdition()->getOeuvre()->getId());
+        });
+    }
+}

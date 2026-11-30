@@ -11,9 +11,10 @@
 <header class="site-header"><div class="container header-inner">
 <a href="{{ path('accueil') }}" class="brand"><i data-lucide="book-open" aria-hidden="true"></i><span>MediaLink<small>Réseau de médiathèques</small></span></a>
 <button type="button" class="menu-toggle button-secondary" aria-expanded="false" aria-controls="navigation">Menu</button>
-<nav id="navigation" aria-label="Navigation principale"><a href="{{ path('accueil') }}" {% if app.request.attributes.get('_route') == 'accueil' %}aria-current="page"{% endif %}>Accueil</a><a href="{{ path('catalogue') }}" {% if app.request.attributes.get('_route') starts with 'catalogue' %}aria-current="page"{% endif %}>Catalogue</a><a href="{{ path('accueil') }}#mediatheques">Nos médiathèques</a>{% block navigation_compte %}{% endblock %}
+<nav id="navigation" aria-label="Navigation principale"><a href="{{ path('accueil') }}" {% if app.request.attributes.get('_route') == 'accueil' %}aria-current="page"{% endif %}>Accueil</a><a href="{{ path('catalogue') }}" {% if app.request.attributes.get('_route') starts with 'catalogue' %}aria-current="page"{% endif %}>Catalogue</a><a href="{{ path('accueil') }}#mediatheques">Nos médiathèques</a>{% block navigation_compte %}{% if app.user %}{% if is_granted('ROLE_BIBLIOTHECAIRE') %}<a href="{{ path('admin') }}">Administration</a>{% elseif is_granted('ROLE_ADHERENT') %}<a href="{{ path('adherent_index') }}">Mon espace</a>{% endif %}{% else %}<a href="{{ path('app_login') }}">Connexion</a>{% endif %}{% endblock %}
+{% if app.user %}<form method="post" action="{{ path('app_logout') }}" class="logout-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="button-secondary">Déconnexion</button></form>{% endif %}
 </nav>
 </div></header>
-<main id="contenu">{% block body %}{% endblock %}</main>
+<main id="contenu">{% for type,messages in app.flashes %}<div class="container mt-3">{% for message in messages %}<div class="alert alert-{{ type }}" role="alert">{{ message }}</div>{% endfor %}</div>{% endfor %}{% block body %}{% endblock %}</main>
 {% block footer %}<footer class="site-footer"><div class="container footer-inner"><strong>MediaLink</strong><span>Deux lieux, un même plaisir de découvrir.</span><a href="{{ path('catalogue') }}">Explorer le catalogue</a></div></footer>{% endblock %}
 </body></html>

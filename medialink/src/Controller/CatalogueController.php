@@ -59,6 +59,6 @@ final class CatalogueController extends AbstractController
     {
         $o=$catalogue->detail($id);
         if ($o===null) { throw $this->createNotFoundException('Ce document est introuvable.'); }
-        return $this->render('catalogue/detail.html.twig',['oeuvre'=>$o]);
+        return $this->render('catalogue/detail.html.twig',['oeuvre'=>$o,'mediatheques'=>$catalogue->mediatheques()]);
     }
 }

@@ -1,13 +1,10 @@
-# see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
-
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
-
-    #esi: true
-    #fragments: true
-
+    default_locale: fr
+    session:
+        cookie_secure: auto
+        cookie_httponly: true
+        cookie_samesite: lax
 when@test:
     framework:
         test: true

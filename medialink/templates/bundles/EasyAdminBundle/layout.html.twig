@@ -1,0 +1,5 @@
+{% extends '@!EasyAdmin/layout.html.twig' %}
+{% block header_custom_menu %}
+{{ parent() }}
+<form method="post" action="{{ path('app_logout') }}" class="admin-logout"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="btn btn-secondary btn-sm">Déconnexion</button></form>
+{% endblock %}

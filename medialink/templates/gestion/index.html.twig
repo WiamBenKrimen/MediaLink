@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ titre }} · MediaLink{% endblock %}
+{% block body %}
+<div class="container section"><a href="{{ path('admin') }}">← Administration</a><h1>{{ titre }}</h1>
+<nav class="private-tabs" aria-label="Gestion">{% for type,label in {'emprunts':'Emprunts / retours','reservations':'Réservations','transferts':'Transferts','penalites':'Pénalités','abonnements':'Abonnements'} %}<a href="{{ path('gestion_' ~ type) }}" {% if rubrique == type %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% if formulaire %}<details class="operation-panel"><summary>Nouvelle opération</summary>{{ form(formulaire) }}{% if rubrique == 'emprunts' %}<p>L’abonnement, le quota, la priorité de réservation et l’échéance sont vérifiés automatiquement à la validation.</p>{% endif %}</details>{% endif %}
+<form method="get" class="search-bar my-4"><label for="q" class="sr-only">Rechercher</label><input type="search" name="q" id="q" value="{{ q }}" placeholder="Titre, nom, code-barres ou statut…"><button>Rechercher</button></form>
+<p>{{ total }} résultat(s)</p>
+<div class="table-scroll" role="region" aria-label="Résultats, tableau défilant horizontalement" tabindex="0"><table class="operation-table"><thead><tr><th>Référence</th><th>Informations</th><th>Dates / montant</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+{% for ligne in lignes %}
+<tr><td>#{{ ligne.id }}<br>{{ ligne.titre|default(ligne.formule|default('')) }}{% if ligne.code_barres|default(null) %}<small class="d-block">{{ ligne.code_barres }}</small>{% endif %}</td>
+<td>{{ ligne.adherent|default('') }}{% if rubrique == 'transferts' %}{{ ligne.depart }} → {{ ligne.arrivee }}{% elseif rubrique == 'reservations' %}<br>Retrait : {{ ligne.site }}{% elseif rubrique == 'abonnements' %}<br>{{ ligne.max_emprunts }} prêts / {{ ligne.duree_pret_jours }} jours{% endif %}</td>
+<td>{% if rubrique == 'emprunts' %}Échéance : {{ ligne.date_retour_prevue|date('d/m/Y H:i') }}{% if ligne.date_retour_effective %}<br>Retour : {{ ligne.date_retour_effective|date('d/m/Y H:i') }}{% endif %}{% elseif rubrique == 'reservations' %}Demandée : {{ ligne.date_reservation|date('d/m/Y') }}{% if ligne.date_expiration %}<br>À retirer avant {{ ligne.date_expiration|date('d/m/Y H:i') }}{% endif %}{% elseif rubrique == 'penalites' %}{{ ligne.montant|number_format(2,',',' ') }} MAD<br>{{ ligne.type_penalite }}{% if ligne.justification %}<br>{{ ligne.justification }}{% endif %}{% elseif rubrique == 'abonnements' %}{{ ligne.date_debut|date('d/m/Y') }} → {{ ligne.date_fin|date('d/m/Y') }}{% else %}Demandé : {{ ligne.date_demande|date('d/m/Y H:i') }}{% endif %}</td>
+<td>{% if rubrique == 'penalites' %}{{ ligne.date_paiement ? 'Payée le ' ~ ligne.date_paiement|date('d/m/Y') : 'Non payée' }}{% elseif rubrique == 'abonnements' %}{{ ligne.formule }}{% else %}{{ ligne.statut|replace({'_':' '}) }}{% endif %}</td>
+<td class="operation-actions">
+{% set actions = rubrique == 'emprunts' and ligne.statut == 'EN_COURS' ? {'prolonger':'Prolonger'} : (rubrique == 'reservations' and ligne.statut in ['EN_ATTENTE','ATTRIBUEE','DISPONIBLE'] ? {'annuler':'Annuler'} : (rubrique == 'transferts' and ligne.statut == 'DEMANDE' ? {'envoyer':'Enregistrer le départ','annuler':'Annuler'} : (rubrique == 'transferts' and ligne.statut == 'EN_TRANSIT' ? {'recevoir':'Réceptionner'} : (rubrique == 'penalites' and not ligne.date_paiement ? {'payer':'Enregistrer le paiement'} : {})))) %}
+{% for action,label in actions %}<form method="post" action="{{ path('gestion_action',{type:rubrique,id:ligne.id,action:action}) }}" data-confirm="{{ action in ['annuler','payer'] ? 'Confirmer cette opération ?' : '' }}"><input type="hidden" name="_token" value="{{ csrf_token('operation_' ~ rubrique ~ '_' ~ ligne.id) }}"><button type="submit" class="button-secondary">{{ label }}</button></form>{% endfor %}
+{% if rubrique == 'emprunts' and ligne.statut == 'EN_COURS' %}
+<details><summary>Enregistrer le retour / perte</summary><form method="post" action="{{ path('gestion_action',{type:rubrique,id:ligne.id,action:'retour'}) }}" class="return-form" data-confirm="Confirmer l’enregistrement du retour ou de la perte ?"><input type="hidden" name="_token" value="{{ csrf_token('operation_' ~ rubrique ~ '_' ~ ligne.id) }}"><label>État<select name="etat"><option value="BON">Bon état</option><option value="ABIME">Abîmé</option><option value="PERDU">Perdu</option></select></label><label>Montant de dégradation (MAD)<input name="montant" inputmode="decimal" value="0" class="form-control"></label><label>Justification de dégradation<textarea name="justification" maxlength="1000" class="form-control"></textarea></label><button>Confirmer</button></form></details>
+{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="5">Aucun résultat pour cette recherche.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if pages > 1 %}<nav class="pagination" aria-label="Pagination">{% if page > 1 %}<a href="{{ path('gestion_' ~ rubrique,{q:q,page:page-1}) }}">Précédent</a>{% endif %}<span>Page {{ page }} sur {{ pages }}</span>{% if page < pages %}<a href="{{ path('gestion_' ~ rubrique,{q:q,page:page+1}) }}">Suivant</a>{% endif %}</nav>{% endif %}
+</div>
+{% endblock %}
