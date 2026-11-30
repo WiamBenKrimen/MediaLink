@@ -1,0 +1,7 @@
+{% set retard = ligne.date_retour_prevue < maintenant %}
+<article class="loan-card {{ retard ? 'is-overdue' : '' }}">
+<div class="loan-deadline">DATE LIMITE DE RETOUR : <strong>{{ ligne.date_retour_prevue|date('d/m/Y') }}</strong>{% if retard %}<span class="text-danger d-block">En retard — rapportez ce document en médiathèque.</span>{% endif %}</div>
+<div class="loan-content"><img src="{{ ligne.couverture ?: asset('images/couverture.svg') }}" data-fallback="{{ asset('images/couverture.svg') }}" alt="{{ ligne.couverture ? 'Couverture de ' ~ ligne.titre : 'Couverture non disponible' }}" width="80" height="120"><div><h3><a href="{{ path('catalogue_detail',{id:ligne.oeuvre_id}) }}">{{ ligne.titre }}</a></h3><p>{{ ligne.auteurs ?: 'Auteur non renseigné' }}</p><p>{{ {'LIVRE':'Livre','BD':'Bande dessinée','DVD':'DVD'}[ligne.type_document]|default(ligne.type_document) }}</p><p>{{ ligne.code_barres }}</p><p>{{ ligne.mediatheque }}</p>{% include 'components/badge_statut.html.twig' with {statut:ligne.statut} %}</div></div>
+<form method="post" action="{{ path('adherent_prolonger',{id:ligne.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('prolonger_' ~ ligne.id) }}"><button {% if ligne.refus %}disabled aria-describedby="refus-{{ ligne.id }}"{% endif %}>Prolonger mon emprunt</button></form>
+<small id="refus-{{ ligne.id }}">{{ ligne.nb_prolongations }} prolongation sur 1. {{ ligne.refus ?: 'Prolongation disponible selon les conditions actuelles.' }}</small>
+</article>

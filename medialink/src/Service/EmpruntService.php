@@ -58,14 +58,30 @@ final class EmpruntService
         $this->transaction->executer(function()use($id,$proprietaire){
             $p=$this->pretActif($id);
             if ($proprietaire!==null && (int)$p['utilisateur_id']!==$proprietaire) { throw new RegleMetierException('Cet emprunt ne vous appartient pas.'); }
-            $a=$this->abonnements->abonnementValide((int)$p['utilisateur_id']);
-            if ($p['date_retour_prevue']<$this->horloge->sql() || (int)$p['nb_prolongations']>=1) { throw new RegleMetierException('Une seule prolongation est autorisée, avant l’échéance.'); }
-            $x=$this->exemplaire((int)$p['exemplaire_id']);
-            if ($this->db->fetchOne("SELECT id FROM reservation WHERE oeuvre_id=? AND utilisateur_id<>? AND statut IN ('EN_ATTENTE','ATTRIBUEE','DISPONIBLE') LIMIT 1",[$x['oeuvre_id'],$p['utilisateur_id']])) { throw new RegleMetierException('Un autre adhérent attend cette œuvre.'); }
+            $a=$this->conditionsProlongation($p);
             $date=(new \DateTimeImmutable($p['date_retour_prevue'],new \DateTimeZone('Africa/Casablanca')))->modify('+'.(int)$a['duree_pret_jours'].' days');
             $this->db->update('emprunt',['date_retour_prevue'=>$date->format('Y-m-d H:i:s'),'nb_prolongations'=>(int)$p['nb_prolongations']+1],['id'=>$id]);
         });
     }
+    /** Même contrôle pour l’aperçu et la commande ; la commande le refait sous transaction. */
+    public function refusProlongation(array $pret):?string
+    {
+        try{$this->conditionsProlongation($pret);return null;}
+        catch(RegleMetierException $e){return $e->getMessage();}
+    }
+    private function conditionsProlongation(array $p):array
+    {
+        if($p['statut']!=='EN_COURS'){throw new RegleMetierException('Cet emprunt est terminé.');}
+        $a=$this->abonnements->abonnementValide((int)$p['utilisateur_id']);
+        if($p['date_retour_prevue']<$this->horloge->sql()){throw new RegleMetierException('L’échéance est dépassée.');}
+        if((int)$p['nb_prolongations']>=1){throw new RegleMetierException('La prolongation autorisée a déjà été utilisée.');}
+        $x=$this->exemplaire((int)$p['exemplaire_id']);
+        if($this->db->fetchOne("SELECT id FROM reservation WHERE oeuvre_id=? AND utilisateur_id<>? AND statut IN ('EN_ATTENTE','ATTRIBUEE','DISPONIBLE') LIMIT 1",[$x['oeuvre_id'],$p['utilisateur_id']])){
+            throw new RegleMetierException('Un autre adhérent attend cette œuvre.');
+        }
+        return $a;
+    }
+
     private function pretActif(int $id): array
     {
         $p=$this->db->fetchAssociative("SELECT * FROM emprunt WHERE id=? AND statut='EN_COURS' FOR UPDATE",[$id]);

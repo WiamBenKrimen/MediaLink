@@ -1,0 +1,68 @@
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+const configuration=await readFile('.env.local','utf8');
+const motDePasse=configuration.match(/^DEMO_PASSWORD=(.+)$/m)?.[1].trim();
+if(!motDePasse)throw new Error('Mot de passe local non configure.');
+const target=await(await fetch('http://127.0.0.1:9223/json/new?about:blank',{method:'PUT'})).json();
+const socket=new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((ok,ko)=>{socket.onopen=ok;socket.onerror=ko;});
+let id=0;const attente=new Map();const erreurs=[];
+socket.onmessage=({data})=>{const m=JSON.parse(data);if(m.method==='Runtime.exceptionThrown')erreurs.push(m.params.exceptionDetails.text);if(attente.has(m.id)){const p=attente.get(m.id);attente.delete(m.id);m.error?p.ko(new Error(m.error.message)):p.ok(m.result);}};
+function c(method,params={}){return new Promise((ok,ko)=>{const identifiant=++id;attente.set(identifiant,{ok,ko});socket.send(JSON.stringify({id:identifiant,method,params}));});}
+async function e(expression){const r=await c('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.text);return r.result.value;}
+async function attendrePage(chemin){
+    const limite=Date.now()+20000;
+    while(Date.now()<limite){
+        try { if(await e("location.pathname==="+JSON.stringify(chemin)+"&&document.readyState==='complete'")) { await e("document.fonts.ready");return; } }
+        catch(error){ if(!/context|navigated|closed/i.test(error.message))throw error; }
+        await new Promise(ok=>setTimeout(ok,100));
+    }
+    throw new Error('Navigation inachevee vers '+chemin);
+}
+async function charger(chemin){await c('Page.navigate',{url:'http://127.0.0.1:8088'+chemin});await attendrePage(chemin);}
+async function capture(nom,largeur=1440,hauteur=900){
+    await c('Emulation.setDeviceMetricsOverride',{width:largeur,height:hauteur,deviceScaleFactor:1,mobile:false});
+    await e("document.fonts.ready");
+    await new Promise(ok=>setTimeout(ok,500));
+    if(largeur<992 && await e("document.querySelector('.ea-sidebar')!==null")){
+        if(!await e("getComputedStyle(document.querySelector('.ea-sidebar')).visibility==='hidden'"))throw new Error('Menu mobile ouvert sans action');
+        await e("document.querySelector('#navigation-toggler').click()");
+        if(!await e("document.querySelector('#navigation-toggler').getAttribute('aria-expanded')==='true'"))throw new Error('Menu administration inaccessible');
+        await e("document.querySelector('#navigation-toggler').click()");
+        await new Promise(ok=>setTimeout(ok,500));
+    }
+    const r=await e("({largeur:document.documentElement.scrollWidth,viewport:innerWidth,titre:document.title})");
+    if(r.largeur>r.viewport)throw new Error('Debordement '+nom+' '+JSON.stringify(r)+' attendu '+largeur);
+    if(await e("document.querySelector('.exception-summary, .exception-message')!==null"))throw new Error('Erreur Symfony '+nom);
+    const s=await c('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile('var/captures/'+nom+'.png',Buffer.from(s.data,'base64'));console.log(nom+' : rendu sans debordement.');
+}
+await mkdir('var/captures',{recursive:true});await c('Page.enable');await c('Runtime.enable');await c('Network.enable');
+await c('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+await c('Network.clearBrowserCookies');await charger('/connexion');
+await e("document.querySelector('[name=\"_username\"]').value='adherent@medialink.test';document.querySelector('[name=\"_password\"]').value="+JSON.stringify(motDePasse)+";setTimeout(()=>document.querySelector('form.private-form').requestSubmit(),100)");
+await attendrePage('/mon-espace');
+const tailles=[[1920,1080],[1440,900],[1024,768],[768,1024],[390,844]];
+for(const onglet of ['emprunts','reservations','historique','penalites','abonnement','profil']){
+  await charger('/mon-espace/'+onglet);
+  if(await e("document.querySelectorAll('.member-tabs a').length")!==6)throw new Error('Onglet manquant');
+  if(await e("document.querySelector('.ea-sidebar')!==null"))throw new Error('Sidebar interdite');
+  for(const [w,h] of tailles){
+    await capture('adherent-final-'+onglet+'-'+w,w,h);
+    const visible=await e("(()=>{const nav=document.querySelector('.member-tabs').getBoundingClientRect();const actif=document.querySelector('.member-tabs [aria-current]').getBoundingClientRect();return actif.left>=nav.left-1&&actif.right<=nav.right+1})()");
+    if(!visible)throw new Error('Onglet actif hors de la navigation visible : '+onglet+' '+w);
+    if(onglet==='emprunts'){
+      const colonnes=await e("getComputedStyle(document.querySelector('.member-grid')).gridTemplateColumns.split(' ').length");
+      const attendu=w>1100?3:(w>=768?2:1);
+      if(colonnes!==attendu)throw new Error('Grille '+colonnes+' au lieu de '+attendu+' pour '+w);
+    }
+  }
+}
+await charger('/mon-espace/profil');
+if(!await e("document.querySelector('form[name=\"changement_mot_de_passe\"] input[autocomplete=\"current-password\"]')!==null"))throw new Error('Formulaire mot de passe manquant');
+await e("setTimeout(()=>document.querySelector('.logout-form').requestSubmit(),100)");
+await attendrePage('/');
+await c('Page.navigate',{url:'http://127.0.0.1:8088/mon-espace'});await attendrePage('/connexion');
+if(erreurs.length)throw new Error('Exceptions JavaScript : '+erreurs.join(', '));
+await writeFile('var/captures/validation-adherent.json',JSON.stringify({onglets:6,tailles,deconnexion:true,exceptions:erreurs},null,2));
+console.log('Six onglets aux cinq resolutions, grille 3/2/1 et deconnexion verifies.');
+await c('Page.close');socket.close();

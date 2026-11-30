@@ -5,21 +5,13 @@ use Doctrine\DBAL\Connection;
 /** Aperçus de lecture : les commandes transactionnelles revérifient toutes les règles. */
 final class LectureCirculation
 {
-    public function __construct(private Connection $db,private HorlogeMetier $horloge) {}
+    public function __construct(private Connection $db,private HorlogeMetier $horloge,private EmpruntService $emprunts) {}
     public function abonnement(int $id): array|false
     {
         $jour=$this->horloge->maintenant()->format('Y-m-d');
         return $this->db->fetchAssociative('SELECT a.*,f.nom,f.max_emprunts,f.duree_pret_jours FROM abonnement a JOIN formule_abonnement f ON f.id=a.formule_id WHERE a.utilisateur_id=? AND a.date_debut<=? AND a.date_fin>=? ORDER BY a.date_debut DESC LIMIT 1',[$id,$jour,$jour]);
     }
-    public function refusProlongation(array $pret):?string
-    {
-        if($pret['statut']!=='EN_COURS'){return 'Cet emprunt est terminé.';}
-        if((int)$pret['nb_prolongations']>=1){return 'La prolongation autorisée a déjà été utilisée.';}
-        if($pret['date_retour_prevue']<$this->horloge->sql()){return 'L’échéance est dépassée.';}
-        if(!$this->abonnement((int)$pret['utilisateur_id'])){return 'Votre abonnement n’est pas valide.';}
-        if($this->db->fetchOne("SELECT r.id FROM reservation r JOIN edition e ON e.oeuvre_id=r.oeuvre_id JOIN exemplaire x ON x.edition_id=e.id WHERE x.id=? AND r.utilisateur_id<>? AND r.statut IN ('EN_ATTENTE','ATTRIBUEE','DISPONIBLE') LIMIT 1",[$pret['exemplaire_id'],$pret['utilisateur_id']])){return 'Un autre adhérent attend cette œuvre.';}
-        return null;
-    }
+    public function refusProlongation(array $pret):?string { return $this->emprunts->refusProlongation($pret); }
     public function apercu(int $utilisateur,int $exemplaire):array
     {
         $user=$this->db->fetchAssociative('SELECT id,nom,prenom,email,actif,roles FROM utilisateur WHERE id=?',[$utilisateur]);

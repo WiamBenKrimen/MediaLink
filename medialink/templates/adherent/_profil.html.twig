@@ -1,0 +1,4 @@
+{% form_theme profil 'bootstrap_5_layout.html.twig' %}
+{% form_theme motDePasse 'bootstrap_5_layout.html.twig' %}
+<div class="member-profile-grid"><section class="operation-panel"><h2>Mes informations</h2><label for="profil-email">Email de connexion</label><input id="profil-email" value="{{ app.user.email }}" readonly class="form-control" aria-describedby="email-help"><p id="email-help" class="form-help mt-2">Pour modifier votre adresse email, contactez votre médiathèque.</p>{{ form(profil) }}</section>
+<section class="operation-panel"><h2>Changer mon mot de passe</h2><p>Confirmez votre mot de passe actuel puis choisissez un nouveau mot de passe de 12 à 128 caractères.</p>{{ form(motDePasse) }}</section></div>

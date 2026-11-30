@@ -1,0 +1,2 @@
+<div class="member-section-heading"><h2>Mes emprunts en cours</h2><p>Présentez vos documents à la médiathèque pour enregistrer leur retour.</p></div>
+<div class="member-grid">{% for ligne in lignes %}{% include 'adherent/_carte_emprunt.html.twig' %}{% else %}{% include 'components/empty_state.html.twig' with {titre:'Aucun emprunt en cours',message:'Découvrez les documents disponibles dans le catalogue.'} %}{% endfor %}</div>
