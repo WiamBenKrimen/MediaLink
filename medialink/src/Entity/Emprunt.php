@@ -7,6 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'uniq_emprunt_actif', columns: ['exemplaire_actif_id'])]
 #[ORM\Table(name: 'emprunt')]
 class Emprunt
 {
@@ -58,4 +59,7 @@ class Emprunt
 
     public function getNbProlongations(): int { return $this->nbProlongations; }
     public function setNbProlongations(int $valeur): self { $this->nbProlongations = $valeur; return $this; }
+
+    #[ORM\Column(name: 'exemplaire_actif_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (CASE WHEN statut = \'EN_COURS\' THEN exemplaire_id ELSE NULL END) STORED', generated: 'ALWAYS')]
+    private ?int $exemplaireActifId = null;
 }

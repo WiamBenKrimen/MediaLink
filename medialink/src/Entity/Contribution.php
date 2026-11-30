@@ -7,6 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'uniq_contribution_portee', columns: ['oeuvre_id', 'contributeur_id', 'role_contributeur', 'portee_id'])]
 #[ORM\Table(name: 'contribution')]
 class Contribution
 {
@@ -41,4 +42,7 @@ class Contribution
 
     public function getRoleContributeur(): string { return $this->roleContributeur; }
     public function setRoleContributeur(string $valeur): self { $this->roleContributeur = $valeur; return $this; }
+
+    #[ORM\Column(name: 'portee_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (COALESCE(edition_id, 0)) STORED', generated: 'ALWAYS')]
+    private ?int $porteeId = null;
 }

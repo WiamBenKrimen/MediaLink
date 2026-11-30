@@ -7,6 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'uniq_transfert_actif', columns: ['exemplaire_actif_id'])]
 #[ORM\Table(name: 'transfert')]
 class Transfert
 {
@@ -66,4 +67,7 @@ class Transfert
 
     public function getStatut(): string { return $this->statut; }
     public function setStatut(string $valeur): self { $this->statut = $valeur; return $this; }
+
+    #[ORM\Column(name: 'exemplaire_actif_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (CASE WHEN statut IN (\'DEMANDE\', \'EN_TRANSIT\') THEN exemplaire_id ELSE NULL END) STORED', generated: 'ALWAYS')]
+    private ?int $exemplaireActifId = null;
 }

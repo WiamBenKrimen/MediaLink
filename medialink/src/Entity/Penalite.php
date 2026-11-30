@@ -7,6 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'uniq_penalite_type', columns: ['emprunt_id', 'type_penalite'])]
 #[ORM\Table(name: 'penalite')]
 class Penalite
 {

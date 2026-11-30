@@ -7,6 +7,8 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[ORM\UniqueConstraint(name: 'uniq_reservation_active', columns: ['utilisateur_id', 'oeuvre_active_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_reservation_exemplaire', columns: ['exemplaire_bloque_id'])]
 #[ORM\Table(name: 'reservation')]
 class Reservation
 {
@@ -66,4 +68,10 @@ class Reservation
 
     public function getStatut(): string { return $this->statut; }
     public function setStatut(string $valeur): self { $this->statut = $valeur; return $this; }
+
+    #[ORM\Column(name: 'exemplaire_bloque_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (CASE WHEN statut IN (\'ATTRIBUEE\', \'DISPONIBLE\') THEN exemplaire_id ELSE NULL END) STORED', generated: 'ALWAYS')]
+    private ?int $exemplaireBloqueId = null;
+
+    #[ORM\Column(name: 'oeuvre_active_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (CASE WHEN statut IN (\'EN_ATTENTE\', \'ATTRIBUEE\', \'DISPONIBLE\') THEN oeuvre_id ELSE NULL END) STORED', generated: 'ALWAYS')]
+    private ?int $oeuvreActiveId = null;
 }
