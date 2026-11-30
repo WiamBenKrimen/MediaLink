@@ -61,4 +61,16 @@ final class CatalogueRepository
         $o['exemplaires']=$this->connexion->fetchAllAssociative('SELECT x.code_barres,x.statut,m.nom mediatheque,e.editeur,e.annee_publication FROM exemplaire x JOIN edition e ON e.id=x.edition_id JOIN mediatheque m ON m.id=x.mediatheque_id WHERE e.oeuvre_id=? ORDER BY m.nom,x.code_barres',[$id]);
         return $o;
     }
+
+    /** Nombre d'œuvres non archivées, regroupé par type documentaire. */
+    public function compterCollections(): array
+    {
+        return $this->connexion->fetchAllKeyValue('SELECT type_document, COUNT(*) FROM oeuvre WHERE archivee = 0 GROUP BY type_document');
+    }
+
+    /** Une œuvre est comptée une seule fois par site, quel que soit son nombre d'exemplaires. */
+    public function mediathequesAvecComptages(): array
+    {
+        return $this->connexion->fetchAllAssociative('SELECT m.id, m.nom, m.adresse, COUNT(DISTINCT o.id) AS nombre_documents FROM mediatheque m LEFT JOIN exemplaire x ON x.mediatheque_id = m.id LEFT JOIN edition e ON e.id = x.edition_id LEFT JOIN oeuvre o ON o.id = e.oeuvre_id AND o.archivee = 0 GROUP BY m.id, m.nom, m.adresse ORDER BY m.nom');
+    }
 }

@@ -1,0 +1,323 @@
+# MEDIALINK — REFONTE PROFESSIONNELLE DE LA PAGE D'ACCUEIL
+
+Refonds la page d'accueil existante de MediaLink en reproduisant fidèlement l'organisation visuelle du CERN Library Catalogue, tout en conservant notre contenu, nos fonctionnalités et notre identité MediaLink.
+
+Je veux un design moderne, académique, professionnel et naturel, qui ne ressemble pas à une interface générique générée par IA.
+
+## 1. Technologies
+
+Conserver impérativement :
+
+- Symfony 7.4.
+- Twig.
+- HTML5.
+- CSS3 personnalisé.
+- Bootstrap 5.
+- JavaScript natif.
+- MySQL 8.
+
+Ne pas utiliser React ou Tailwind CSS. Ne pas recréer le projet.
+
+## 2. Barre de navigation
+
+Créer une navbar fixe en haut de la page.
+
+- Fond anthracite #2b2f36.
+- Bordure orange #f58220 de 3 px en haut.
+- Hauteur : 70 px.
+- Conteneur intérieur : 1280 px maximum.
+- Logo MediaLink à gauche.
+- Sous-titre : Réseau de médiathèques.
+- Liens Accueil, Catalogue, Nos médiathèques à droite.
+- Bouton Connexion avec icône.
+- Afficher Mon espace ou Administration selon le rôle connecté.
+- Police Inter ou Lato.
+- Navigation compacte et professionnelle.
+
+## 3. HERO — CONSIGNE PRIORITAIRE
+
+Créer une seule section hero contenant simultanément la photographie, le titre, le sous-titre, la barre de recherche et les boutons de raccourcis.
+
+**ATTENTION : la barre de recherche doit absolument être superposée à la photographie. Elle ne doit jamais être placée sous l'image dans une autre section.**
+
+La photographie doit être utilisée comme arrière-plan CSS de toute la section hero.
+
+### Photographie
+
+- Véritable photographie panoramique d'une bibliothèque moderne.
+- Grandes étagères remplies de livres.
+- Ambiance académique et naturelle.
+- Architecture contemporaine.
+- Pleine largeur de l'écran.
+- Hauteur : environ 520 px.
+- background-size: cover.
+- background-position: center.
+- Overlay noir semi-transparent entre 35 % et 50 % pour garantir la lisibilité.
+
+Réutiliser les photographies existantes si elles conviennent. Sinon, utiliser une véritable photographie provenant d'une source autorisant sa réutilisation, comme Unsplash ou Pexels.
+
+Enregistrer la photographie localement dans public/images/.
+
+Ne pas générer de photographies par IA.
+
+### Contenu superposé à la photographie
+
+Centrer horizontalement le contenu dans la partie supérieure et centrale du hero.
+
+Titre blanc :
+
+**Bienvenue sur MediaLink**
+
+Taille : 38 px, font-weight: 700.
+
+Sous-titre blanc :
+
+Explorez les livres, bandes dessinées et DVD de notre réseau de médiathèques.
+
+Taille : 16 px.
+
+### Barre de recherche intégrée dans le hero
+
+Placer directement sous le sous-titre une grande barre de recherche blanche, toujours par-dessus la photographie.
+
+- Largeur maximale : 800 px.
+- Hauteur : 54 px.
+- Fond blanc.
+- Border-radius : 3 px.
+- Placeholder : Rechercher un titre, un auteur ou un ISBN...
+- Bouton orange #f58220 à droite.
+- Icône de loupe.
+- Aucun espace entre le champ et le bouton.
+- Formulaire réellement connecté au catalogue Symfony.
+
+### Raccourcis intégrés dans le hero
+
+Sous la barre de recherche, toujours sur la photographie, ajouter quatre boutons orange :
+
+- Dernières acquisitions.
+- Les plus empruntés.
+- Explorer le catalogue.
+- Nos médiathèques.
+
+Utiliser des icônes SVG ou Lucide, pas d'emojis.
+
+Boutons rectangulaires, compacts, espacés de 12 px, avec un rayon maximal de 3 px.
+
+### Implémentation technique obligatoire
+
+Utiliser une structure HTML dans laquelle le titre, le sous-titre, le formulaire de recherche et les raccourcis sont tous des enfants du même conteneur hero.
+
+Utiliser position: relative sur le hero, un pseudo-élément ::before pour l'overlay et position: relative avec z-index: 1 sur le contenu.
+
+Ne pas utiliser une balise image indépendante suivie d'un bloc de recherche.
+
+## 4. Dernières acquisitions — chevauchement du hero
+
+Comme sur le site CERN, créer une section blanche qui chevauche légèrement le bas de la photographie.
+
+- Largeur maximale : 1200 px.
+- Margin-top : -65 px.
+- Position: relative.
+- Z-index supérieur au hero.
+- Fond blanc.
+- Padding : 35 px.
+- Ombre légère.
+- Coins de 3 px maximum.
+
+Titre centré : Dernières acquisitions.
+
+Ajouter un petit soulignement orange et un lien bleu « VOIR TOUT ».
+
+Afficher cinq documents par ligne.
+
+Chaque document contient :
+
+- Type de document en petit texte gris.
+- Véritable couverture.
+- Titre.
+- Auteur.
+- Année de publication.
+- Éditeur.
+- Disponibilité réelle.
+
+Les couvertures doivent mesurer environ 160 px de hauteur, sans déformation.
+
+Ne pas entourer chaque livre d'une grande carte décorative.
+
+Utiliser les véritables documents de MySQL.
+
+## 5. Les plus empruntés
+
+Créer une deuxième section avec le même style que les dernières acquisitions.
+
+- Titre centré.
+- Soulignement orange.
+- Lien VOIR TOUT.
+- Cinq couvertures alignées.
+- Informations bibliographiques.
+- Disponibilités réelles.
+
+Calculer les documents populaires à partir des emprunts enregistrés dans la base.
+
+## 6. Explorer les collections
+
+Créer trois blocs horizontaux avec de véritables photographies :
+
+### Livres
+
+Photographie d'étagères contenant des romans et des livres.
+
+### Bandes dessinées
+
+Photographie d'une collection de BD et mangas.
+
+### DVD
+
+Photographie d'une collection de DVD.
+
+Pour chaque bloc :
+
+- Image panoramique au format 16:9.
+- Titre sous la photographie.
+- Description courte.
+- Nombre réel de documents si disponible.
+- Lien vers le catalogue filtré.
+- Bordure fine.
+- Coins presque droits.
+
+Ne pas générer les photographies par IA.
+
+## 7. Nos médiathèques
+
+Afficher les deux médiathèques réellement présentes dans MySQL.
+
+Disposition en deux colonnes.
+
+Chaque bloc contient :
+
+- Photographie réelle du site si disponible.
+- Nom.
+- Adresse.
+- Nombre de documents.
+- Bouton Consulter les collections.
+
+Si aucune photographie réelle du site n'est disponible, utiliser une photographie illustrative clairement identifiée comme telle.
+
+Ne pas inventer d'adresses, d'horaires ou de coordonnées.
+
+## 8. Footer
+
+Créer un footer institutionnel anthracite #2b2f36 avec une fine bordure orange supérieure.
+
+Afficher :
+
+- Logo MediaLink.
+- Réseau de médiathèques.
+- Liens de navigation existants.
+- Catalogue.
+- Nos médiathèques.
+- Mon espace.
+- Copyright 2026 MediaLink.
+
+Ne pas ajouter de newsletter ou de liens fictifs.
+
+## 9. Design system
+
+Palette :
+
+- Anthracite : #2b2f36.
+- Anthracite foncé : #21252b.
+- Orange : #f58220.
+- Orange hover : #dc6b10.
+- Blanc : #ffffff.
+- Fond secondaire : #f7f7f7.
+- Texte secondaire : #777777.
+- Bordures : #e5e7eb.
+- Vert disponibilité : #2e9e4f.
+- Bleu liens : #1a73e8.
+
+Typographie : Inter ou Lato.
+
+Style :
+
+- Coins de 2 à 4 px.
+- Ombres très légères.
+- Espacements réguliers.
+- Alignements rigoureux.
+- Couvertures homogènes.
+- Boutons compacts.
+- Photographies naturelles.
+- Contrastes accessibles.
+- Effets hover discrets.
+
+Interdictions :
+
+- Glassmorphism.
+- Dégradés décoratifs.
+- Boutons en forme de pilule.
+- Cartes excessivement arrondies.
+- Illustrations générées par IA.
+- Statistiques fictives.
+- Animations excessives.
+- Design SaaS générique.
+
+## 10. Responsive
+
+Desktop : cinq documents par ligne.
+
+Tablette : deux ou trois documents par ligne.
+
+Mobile : une ou deux colonnes selon la largeur disponible.
+
+La barre de recherche doit rester à l'intérieur du hero, même sur mobile.
+
+Les boutons orange doivent se réorganiser automatiquement sans sortir de la photographie.
+
+Adapter la hauteur du hero au contenu sur les petits écrans.
+
+Aucun débordement horizontal.
+
+## 11. Contraintes du projet existant
+
+Le projet est disponible sur http://localhost:8088.
+
+Conserver toutes les fonctionnalités existantes, les routes, les contrôleurs, les services et les données.
+
+Ne pas réinitialiser MySQL.
+
+Ne pas recharger les fixtures.
+
+Ne pas recréer le projet Symfony.
+
+Ne pas modifier inutilement les entités ou migrations.
+
+Ne pas remplacer les données dynamiques par du contenu HTML statique.
+
+Réutiliser les composants Twig existants.
+
+## 12. Validation finale
+
+Modifier réellement les fichiers Twig et CSS nécessaires.
+
+Ouvrir la page d'accueil dans le navigateur et vérifier le rendu.
+
+Si Playwright est disponible, effectuer des captures en 1440 × 900 et 390 × 844.
+
+Vérifier en priorité que :
+
+- La photographie occupe toute la section hero.
+- Le titre est superposé à la photographie.
+- Le sous-titre est superposé à la photographie.
+- La barre de recherche est superposée à la photographie.
+- Les boutons orange sont superposés à la photographie.
+- La section Dernières acquisitions chevauche le bas du hero.
+- Toutes les images s'affichent correctement.
+- Toutes les fonctionnalités existantes restent opérationnelles.
+
+Corriger les éventuels problèmes avant de terminer.
+
+Effectuer un commit Git authentique après validation :
+
+feat: redesign homepage inspired by CERN library catalogue
+
+Ne me donne pas uniquement du code ou des explications. Applique réellement cette refonte au projet MediaLink existant.

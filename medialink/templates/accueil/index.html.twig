@@ -1,9 +1,104 @@
 {% extends 'base.html.twig' %}
+{% block title %}Bienvenue sur MediaLink · Réseau de médiathèques{% endblock %}
+{% block body_class %}page-accueil{% endblock %}
+{% block stylesheets %}
+<link rel="preload" as="image" href="{{ asset('images/bibliotheque-hero.jpg') }}" fetchpriority="high">
+<link rel="stylesheet" href="{{ asset('styles/accueil.css') }}">
+{% endblock %}
+
+{% block navigation_compte %}
+{% if app.user %}
+    {% if (is_granted('ROLE_ADMIN') or is_granted('ROLE_BIBLIOTHECAIRE')) and liensCompte.administration|default(null) %}
+        <a class="account-link" href="{{ liensCompte.administration }}"><i data-lucide="layout-dashboard" aria-hidden="true"></i> Administration</a>
+    {% elseif liensCompte.espace|default(null) %}
+        <a class="account-link" href="{{ liensCompte.espace }}"><i data-lucide="user-round" aria-hidden="true"></i> Mon espace</a>
+    {% endif %}
+{% elseif liensCompte.connexion|default(null) %}
+    <a class="account-link" href="{{ liensCompte.connexion }}"><i data-lucide="log-in" aria-hidden="true"></i> Connexion</a>
+{% endif %}
+{% endblock %}
+
 {% block body %}
-<section class="search-hero"><div class="container"><p class="eyebrow">LE RÉSEAU MEDIALINK</p><h1>Découvrez votre prochaine lecture.</h1><p>Explorez les livres, bandes dessinées et DVD de nos médiathèques.</p><form action="{{ path('catalogue') }}" method="get" class="search-bar"><label class="sr-only" for="recherche">Titre, auteur ou ISBN</label><input id="recherche" type="search" name="q" placeholder="Rechercher un titre, un auteur ou un ISBN…"><button type="submit">Rechercher</button></form></div></section>
-<div class="container">
-<section class="section"><div class="section-heading"><div><p class="eyebrow">À DÉCOUVRIR</p><h2>Les nouveautés du catalogue</h2></div><a href="{{ path('catalogue') }}">Tout le catalogue →</a></div><div class="document-grid">{% for document in nouveautes %}{% include 'components/carte_document.html.twig' %}{% else %}<p class="empty-state">Le catalogue ne contient pas encore de documents.</p>{% endfor %}</div></section>
-<section class="section"><div class="section-heading"><div><p class="eyebrow">VOS DÉCOUVERTES</p><h2>Les documents les plus empruntés</h2></div></div><div class="document-grid">{% for document in populaires %}{% include 'components/carte_document.html.twig' %}{% else %}<p class="empty-state">Les documents populaires apparaîtront après les premiers emprunts.</p>{% endfor %}</div></section>
-<section class="section" id="mediatheques"><p class="eyebrow">PROCHES DE VOUS</p><h2>Nos médiathèques</h2><div class="site-grid">{% for m in mediatheques %}<article class="site-card"><h3>{{ m.nom }}</h3><p>{{ m.adresse }}</p><a href="{{ path('catalogue',{site:m.id}) }}">Consulter les documents de ce site →</a></article>{% else %}<p class="empty-state">Les informations des médiathèques seront prochainement disponibles.</p>{% endfor %}</div></section>
+<section class="home-hero" aria-labelledby="titre-accueil">
+    <div class="home-hero-content">
+        <h1 id="titre-accueil">Bienvenue sur MediaLink</h1>
+        <p>Explorez les livres, bandes dessinées et DVD de notre réseau de médiathèques.</p>
+        <form action="{{ path('catalogue') }}" method="get" class="home-search" role="search">
+            <label class="sr-only" for="recherche-accueil">Rechercher un titre, un auteur ou un ISBN</label>
+            <input id="recherche-accueil" type="search" name="q" placeholder="Rechercher un titre, un auteur ou un ISBN..." maxlength="200">
+            <button type="submit"><i data-lucide="search" aria-hidden="true"></i><span class="sr-only">Rechercher</span></button>
+        </form>
+        <nav class="hero-shortcuts" aria-label="Accès rapides">
+            <a href="#acquisitions"><i data-lucide="book-plus" aria-hidden="true"></i> Dernières acquisitions</a>
+            <a href="#populaires"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i> Les plus empruntés</a>
+            <a href="{{ path('catalogue') }}"><i data-lucide="library-big" aria-hidden="true"></i> Explorer le catalogue</a>
+            <a href="#mediatheques"><i data-lucide="map-pin" aria-hidden="true"></i> Nos médiathèques</a>
+        </nav>
+    </div>
+</section>
+
+<div class="home-content">
+    <section class="home-shelf shelf-overlap" id="acquisitions" aria-labelledby="titre-acquisitions">
+        <div class="home-section-heading"><h2 id="titre-acquisitions">Dernières acquisitions</h2><a href="{{ path('catalogue', {tri:'recent'}) }}">VOIR TOUT <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+        <div class="document-grid">
+            {% for document in nouveautes %}
+                {% include 'components/carte_document.html.twig' %}
+            {% else %}
+                <div class="empty-state"><p>Aucun document n’a encore été ajouté au catalogue.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="home-shelf" id="populaires" aria-labelledby="titre-populaires">
+        <div class="home-section-heading"><h2 id="titre-populaires">Les plus empruntés</h2><a href="{{ path('catalogue', {tri:'populaire'}) }}">VOIR TOUT <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+        <div class="document-grid">
+            {% for document in populaires %}
+                {% include 'components/carte_document.html.twig' %}
+            {% else %}
+                <div class="empty-state"><p>Les documents les plus empruntés apparaîtront après les premiers prêts.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="home-section" id="collections" aria-labelledby="titre-collections">
+        <div class="home-section-heading"><h2 id="titre-collections">Explorer les collections</h2></div>
+        <div class="collection-grid">
+            {% for type, collection in {
+                'LIVRE': {titre:'Livres', image:'collection-livres.jpg', alt:'Rayonnages de livres dans une bibliothèque', description:'Romans, essais et découvertes : trouvez votre prochaine lecture.'},
+                'BD': {titre:'Bandes dessinées', image:'collection-bd.jpg', alt:'Une collection de mangas et de bandes dessinées en rayon', description:'Des univers à explorer, de la bande dessinée au manga.'},
+                'DVD': {titre:'DVD', image:'collection-dvd.jpg', alt:'Des DVD classés sur les étagères d’une bibliothèque', description:'Films et documentaires : le cinéma se découvre aussi en médiathèque.'}
+            } %}
+                <article class="collection-card">
+                    <a class="collection-image-link" href="{{ path('catalogue', {type:type}) }}" tabindex="-1" aria-hidden="true"><img src="{{ asset('images/' ~ collection.image) }}" alt="" loading="lazy" width="640" height="360"></a>
+                    <div class="collection-body"><p class="collection-count">{{ attribute(collections, type)|default(0)|number_format(0, ',', ' ') }} documents</p><h3>{{ collection.titre }}</h3><p>{{ collection.description }}</p><a href="{{ path('catalogue', {type:type}) }}">Explorer les {{ type == 'DVD' ? 'DVD' : collection.titre|lower }} <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="home-section home-sites" id="mediatheques" aria-labelledby="titre-mediatheques">
+        <div class="home-section-heading"><h2 id="titre-mediatheques">Nos médiathèques</h2></div>
+        <p class="section-intro">Un catalogue commun, des collections à découvrir près de chez vous.</p>
+        <div class="home-site-grid">
+            {% for m in mediatheques %}
+                <article class="home-site-card">
+                    <figure><img src="{{ asset('images/' ~ (loop.index0 is even ? 'bibliotheque-illustration.jpg' : 'bibliotheque-hero.jpg')) }}" alt="Intérieur de bibliothèque, photographie d’illustration" loading="lazy" width="600" height="260"><figcaption>Photographie d’illustration — ne représente pas ce site.</figcaption></figure>
+                    <div class="home-site-body"><h3>{{ m.nom }}</h3><p class="site-address"><i data-lucide="map-pin" aria-hidden="true"></i>{{ m.adresse }}</p><p class="site-count"><i data-lucide="library-big" aria-hidden="true"></i>{{ m.nombre_documents|number_format(0, ',', ' ') }} documents dans les collections</p><a class="home-site-button" href="{{ path('catalogue', {site:m.id}) }}">Consulter les collections <i data-lucide="arrow-right" aria-hidden="true"></i></a></div>
+                </article>
+            {% else %}
+                <div class="empty-state"><p>Les informations des médiathèques ne sont pas encore disponibles.</p></div>
+            {% endfor %}
+        </div>
+    </section>
 </div>
+{% endblock %}
+
+{% block footer %}
+<footer class="home-footer">
+    <div class="home-footer-main">
+        <a href="{{ path('accueil') }}" class="brand"><i data-lucide="book-open" aria-hidden="true"></i><span>MediaLink<small>Réseau de médiathèques</small></span></a>
+        <nav aria-label="Navigation de pied de page"><a href="{{ path('accueil') }}">Accueil</a><a href="{{ path('catalogue') }}">Catalogue</a><a href="#mediatheques">Nos médiathèques</a>{% if app.user and liensCompte.espace|default(null) %}<a href="{{ liensCompte.espace }}">Mon espace</a>{% elseif liensCompte.connexion|default(null) %}<a href="{{ liensCompte.connexion }}">Mon espace</a>{% endif %}</nav>
+    </div>
+    <div class="home-footer-bottom"><span>© {{ 'now'|date('Y', 'Europe/Paris') }} MediaLink. Réseau de médiathèques.</span><span>Photographies : Pexels.</span></div>
+</footer>
 {% endblock %}

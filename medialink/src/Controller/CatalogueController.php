@@ -10,13 +10,29 @@ use Symfony\Component\Routing\Attribute\Route;
 final class CatalogueController extends AbstractController
 {
     #[Route('/', name:'accueil', methods:['GET'])]
-    public function accueil(CatalogueRepository $catalogue): Response
+    public function accueil(CatalogueRepository $catalogue, \Symfony\Component\Routing\RouterInterface $routeur): Response
     {
         $f=['q'=>'','type'=>'','site'=>0,'statut'=>'','langue'=>'','tri'=>'recent','page'=>1,'taille'=>5];
         $nouveautes=$catalogue->rechercher($f);
         $f['tri']='populaire';
         $populaires=array_filter($catalogue->rechercher($f)['documents'],fn(array $d)=>(int)$d['popularite']>0);
-        return $this->render('accueil/index.html.twig',['nouveautes'=>$nouveautes['documents'],'populaires'=>$populaires,'mediatheques'=>$catalogue->mediatheques()]);
+        // Les liens de compte ne sont affichés que si leurs vraies routes existent.
+        $liensCompte = [];
+        foreach (['connexion' => ['app_login', 'connexion', 'app_connexion'], 'espace' => ['adherent_index', 'mon_espace', 'app_adherent'], 'administration' => ['admin', 'admin_dashboard']] as $type => $noms) {
+            foreach ($noms as $nom) {
+                if ($routeur->getRouteCollection()->get($nom) !== null) {
+                    $liensCompte[$type] = $routeur->generate($nom);
+                    break;
+                }
+            }
+        }
+        return $this->render('accueil/index.html.twig', [
+            'nouveautes' => $nouveautes['documents'],
+            'populaires' => $populaires,
+            'mediatheques' => $catalogue->mediathequesAvecComptages(),
+            'collections' => $catalogue->compterCollections(),
+            'liensCompte' => $liensCompte,
+        ]);
     }
     #[Route('/catalogue', name:'catalogue', methods:['GET'])]
     public function index(Request $requete, CatalogueRepository $catalogue): Response

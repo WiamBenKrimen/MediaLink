@@ -32,3 +32,12 @@ Documentation technique consultée : https://symfony.com/doc/7.4/setup.html et r
 - Schéma exporté depuis la base réelle dans docs/schema.sql.
 - La commande doctrine:query:sql n'existe plus dans les dépendances installées ; contrôle des comptages effectué ensuite avec le client MySQL.
 - Restent non validés : authentification, back-office, espace adhérent, services métier, intégration externe et livraison finale.
+## 2026-11-30 — Refonte de l'accueil
+Demande : organisation académique inspirée du catalogue CERN, hero photographique unique avec titre/recherche/raccourcis superposés, sections de documents, collections, médiathèques et footer anthracite/orange.
+Réalisé : template d'accueil remanié, CSS limité à la page d'accueil, blocs Twig d'extension dans le layout existant, compteurs MySQL en lecture seule. Les composants de notices ont été conservés.
+Photographies Pexels téléchargées localement et sources documentées dans PHOTOGRAPHIES.md. Inter et licence stockés localement. Le premier cadrage trop vertical a été remplacé par une vue panoramique appropriée.
+Contraintes respectées : aucune réinitialisation, aucun rechargement de fixtures, aucune modification d'entité ou de migration.
+Vérifications : six templates Twig valides ; PHPUnit 6 tests/48 assertions ; captures Chrome desktop 1440x900 et mobile 390x844 examinées, capture complète desktop examinée ; contrôle additionnel à 768x1024.
+Contrôles navigateur : fond photo chargé, quatre raccourcis, recherche/titre/sous-titre sur le hero, chevauchement 65 px, navigation fixe, menu mobile fonctionnel, aucune image cassée et aucun débordement horizontal.
+Recherche du hero soumise réellement vers /catalogue?q=jardins avec résultats ; 22 liens locaux répondent correctement ; aucune exception JavaScript.
+Limites explicites : les documents fictifs sans couverture conservent le remplacement local ; pas de bouton Connexion ni de lien Mon espace vers une route inexistante.
