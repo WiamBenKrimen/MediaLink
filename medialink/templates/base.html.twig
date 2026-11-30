@@ -1,20 +1,12 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#192D40">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#2b2f36">
 <title>{% block title %}MediaLink · Réseau de médiathèques{% endblock %}</title>
-<link rel="stylesheet" href="{{ asset('vendor/bootstrap.min.css') }}"><link rel="stylesheet" href="{{ asset('styles/app.css') }}"><script src="{{ asset('vendor/bootstrap.bundle.min.js') }}" defer></script><script src="{{ asset('vendor/lucide.min.js') }}" defer></script><script src="{{ asset('app.js') }}" defer></script>
+<link rel="stylesheet" href="{{ asset('vendor/bootstrap.min.css') }}"><link rel="stylesheet" href="{{ asset('styles/variables.css') }}"><link rel="stylesheet" href="{{ asset('styles/app.css') }}"><link rel="stylesheet" href="{{ asset('styles/components.css') }}">
+<script src="{{ asset('vendor/bootstrap.bundle.min.js') }}" defer></script><script src="{{ asset('vendor/lucide.min.js') }}" defer></script><script src="{{ asset('app.js') }}" defer></script>
 {% block stylesheets %}{% endblock %}</head>
 <body class="{% block body_class %}{% endblock %}">
-<a class="skip-link" href="#contenu">Aller au contenu</a>
-<header class="site-header"><div class="container header-inner">
-<a href="{{ path('accueil') }}" class="brand"><i data-lucide="book-open" aria-hidden="true"></i><span>MediaLink<small>Réseau de médiathèques</small></span></a>
-<button type="button" class="menu-toggle button-secondary" aria-expanded="false" aria-controls="navigation">Menu</button>
-<nav id="navigation" aria-label="Navigation principale"><a href="{{ path('accueil') }}" {% if app.request.attributes.get('_route') == 'accueil' %}aria-current="page"{% endif %}>Accueil</a><a href="{{ path('catalogue') }}" {% if app.request.attributes.get('_route') starts with 'catalogue' %}aria-current="page"{% endif %}>Catalogue</a><a href="{{ path('accueil') }}#mediatheques">Nos médiathèques</a>{% block navigation_compte %}{% if app.user %}{% if is_granted('ROLE_BIBLIOTHECAIRE') %}<a href="{{ path('admin') }}">Administration</a>{% elseif is_granted('ROLE_ADHERENT') %}<a href="{{ path('adherent_index') }}">Mon espace</a>{% endif %}{% else %}<a href="{{ path('app_login') }}">Connexion</a>{% endif %}{% endblock %}
-{% if app.user %}<form method="post" action="{{ path('app_logout') }}" class="logout-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="button-secondary">Déconnexion</button></form>{% endif %}
-</nav>
-</div></header>
-<main id="contenu">{% for type,messages in app.flashes %}<div class="container mt-3">{% for message in messages %}<div class="alert alert-{{ type }}" role="alert">{{ message }}</div>{% endfor %}</div>{% endfor %}{% block body %}{% endblock %}</main>
-{% block footer %}<footer class="site-footer"><div class="container footer-inner"><strong>MediaLink</strong><span>Deux lieux, un même plaisir de découvrir.</span><a href="{{ path('catalogue') }}">Explorer le catalogue</a></div></footer>{% endblock %}
-</body></html>
+<a class="skip-link" href="#contenu">Aller au contenu</a>{% include 'components/navbar.html.twig' %}
+<main id="contenu">{% include 'components/flash_messages.html.twig' %}{% block body %}{% endblock %}</main>
+{% block footer %}{% include 'components/footer.html.twig' %}{% endblock %}
+{% block javascripts %}{% endblock %}</body></html>

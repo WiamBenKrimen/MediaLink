@@ -31,7 +31,7 @@ async function capture(nom,largeur=1440,hauteur=900){
         await new Promise(ok=>setTimeout(ok,500));
     }
     const r=await e("({largeur:document.documentElement.scrollWidth,viewport:innerWidth,titre:document.title})");
-    if(r.largeur>r.viewport)throw new Error('Debordement '+nom);
+    if(r.largeur>r.viewport)throw new Error('Debordement '+nom+' '+JSON.stringify(r)+' attendu '+largeur);
     if(await e("document.querySelector('.exception-summary, .exception-message')!==null"))throw new Error('Erreur Symfony '+nom);
     const s=await c('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     await writeFile('var/captures/'+nom+'.png',Buffer.from(s.data,'base64'));console.log(nom+' : rendu sans debordement.');
@@ -51,7 +51,7 @@ for(const [compte,destination] of [['adherent','/mon-espace'],['bibliothecaire',
         await charger('/admin');await capture('admin-mobile-'+compte,390,844);
         await charger('/gestion/emprunts');await capture('circulation-mobile-'+compte,390,844);
         await c('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
-        for(const page of ['/gestion/emprunts','/gestion/reservations','/gestion/transferts','/gestion/penalites','/gestion/abonnements','/admin/adherent/new','/admin/edition/new','/admin/exemplaire/new']){
+        for(const page of ['/gestion/emprunts','/gestion/reservations','/gestion/transferts','/gestion/penalites','/gestion/abonnements','/gestion/nouvel-emprunt','/gestion/retours','/gestion/statistiques','/gestion/import-isbn','/admin/adherent/new','/admin/edition/new','/admin/exemplaire/new']){
             await charger(page);await capture(compte+'-'+page.replaceAll('/','-'));
         }
     }

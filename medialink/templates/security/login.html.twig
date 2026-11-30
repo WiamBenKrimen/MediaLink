@@ -1,14 +1,13 @@
 {% extends 'base.html.twig' %}
 {% block title %}Connexion · MediaLink{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('styles/security.css') }}">{% endblock %}
 {% block body %}
-<div class="container section" style="max-width:520px">
-    <h1>Connexion</h1><p>Bienvenue dans votre réseau de médiathèques.</p>
-    {% if erreur %}<div class="alert alert-danger" role="alert">Connexion impossible. Vérifiez vos identifiants et l’état de votre compte. Après plusieurs échecs, patientez avant de réessayer.</div>{% endif %}
-    <form method="post" action="{{ path('app_login') }}" class="private-form">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-        <label for="email">Adresse email</label><input id="email" class="form-control" type="email" name="_username" value="{{ email }}" required autofocus autocomplete="username" maxlength="180">
-        <label for="password">Mot de passe</label><div class="input-group"><input id="password" class="form-control" type="password" name="_password" required autocomplete="current-password"><button type="button" class="button-secondary" data-password-toggle aria-controls="password" aria-pressed="false">Afficher</button></div>
-        <button type="submit">Se connecter</button>
-    </form><p class="mt-4"><a href="{{ path('catalogue') }}">Retour au catalogue</a></p>
-</div>
+<div class="auth-layout">
+<section class="auth-illustration" aria-label="Le réseau MediaLink"><div><a class="brand" href="{{ path('accueil') }}"><i data-lucide="book-open" aria-hidden="true"></i><span>MediaLink<small>Réseau de médiathèques</small></span></a><h1>Vos découvertes commencent ici.</h1><p>Retrouvez vos emprunts et vos réservations, et explorez les collections de nos médiathèques.</p></div></section>
+<section class="auth-content"><div class="auth-card"><p class="eyebrow">VOTRE ESPACE MEDIALINK</p><h2>Connexion</h2><p>Bienvenue dans votre réseau de médiathèques.</p>
+{% if erreur %}<div class="alert alert-danger" role="alert">{{ erreur.messageKey|trans(erreur.messageData,'security') }}</div>{% endif %}
+<form method="post" action="{{ path('app_login') }}" class="private-form"><input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+<label for="email">Adresse email</label><input id="email" class="form-control" type="email" name="_username" value="{{ email }}" required autofocus autocomplete="username" maxlength="180">
+<label for="password">Mot de passe</label><div class="input-group"><input id="password" class="form-control" type="password" name="_password" required autocomplete="current-password"><button type="button" class="button-secondary" data-password-toggle aria-controls="password" aria-pressed="false">Afficher</button></div><button type="submit">Se connecter</button></form>
+<a class="auth-return" href="{{ path('catalogue') }}"><i data-lucide="arrow-left" aria-hidden="true"></i> Retour au catalogue</a></div></section></div>
 {% endblock %}

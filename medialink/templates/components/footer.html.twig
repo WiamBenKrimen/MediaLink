@@ -1,0 +1,4 @@
+<footer class="home-footer">
+<div class="home-footer-main"><a href="{{ path('accueil') }}" class="brand"><i data-lucide="book-open" aria-hidden="true"></i><span>MediaLink<small>Réseau de médiathèques</small></span></a>
+<nav aria-label="Navigation de pied de page"><a href="{{ path('accueil') }}">Accueil</a><a href="{{ path('catalogue') }}">Catalogue</a><a href="{{ path('accueil') }}#mediatheques">Nos médiathèques</a>{% if is_granted('ROLE_BIBLIOTHECAIRE') %}<a href="{{ path('admin') }}">Administration</a>{% else %}<a href="{{ app.user ? path('adherent_index') : path('app_login') }}">Mon espace</a>{% endif %}</nav></div>
+<div class="home-footer-bottom"><span>© {{ 'now'|date('Y','Europe/Paris') }} MediaLink. Réseau de médiathèques.</span><span>Photographies : Pexels.</span></div></footer>

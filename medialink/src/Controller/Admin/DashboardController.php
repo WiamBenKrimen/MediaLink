@@ -14,15 +14,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_BIBLIOTHECAIRE')]
 final class DashboardController extends AbstractDashboardController
 {
-    public function __construct(private Connection $db) {}
+    public function __construct(private \App\Repository\StatistiqueRepository $stats) {}
     public function index(): Response
     {
-        $indicateurs=[
-            'Œuvres'=>(int)$this->db->fetchOne('SELECT COUNT(*) FROM oeuvre'),
-            'Exemplaires disponibles'=>(int)$this->db->fetchOne("SELECT COUNT(*) FROM exemplaire WHERE statut='DISPONIBLE'"),
-            'Prêts en cours'=>(int)$this->db->fetchOne("SELECT COUNT(*) FROM emprunt WHERE statut='EN_COURS'"),
-            'Réservations actives'=>(int)$this->db->fetchOne("SELECT COUNT(*) FROM reservation WHERE statut IN ('EN_ATTENTE','ATTRIBUEE','DISPONIBLE')"),
-        ];
+        $indicateurs=$this->stats->indicateurs();
         return $this->render('admin/dashboard.html.twig',['indicateurs'=>$indicateurs]);
     }
     public function configureDashboard(): Dashboard { return Dashboard::new()->setTitle('MediaLink · Administration')->disableDarkMode(); }
@@ -45,6 +40,11 @@ final class DashboardController extends AbstractDashboardController
         foreach(['emprunts'=>'Emprunts et retours','reservations'=>'Réservations','transferts'=>'Transferts','penalites'=>'Pénalités'] as $type=>$label) {
             yield MenuItem::linkToRoute($label,null,'gestion_'.$type);
         }
+        yield MenuItem::linkToRoute('Nouvel emprunt',null,'gestion_nouvel_emprunt');
+        yield MenuItem::linkToRoute('Retours',null,'gestion_retours');
+        yield MenuItem::section('Outils');
+        yield MenuItem::linkToRoute('Import ISBN',null,'gestion_import');
+        yield MenuItem::linkToRoute('Statistiques',null,'gestion_statistiques');
         yield MenuItem::section('Administration');
         yield MenuItem::linkTo(MediathequeCrudController::class,'Médiathèques')->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(UtilisateurCrudController::class,'Utilisateurs et rôles')->setPermission('ROLE_ADMIN');

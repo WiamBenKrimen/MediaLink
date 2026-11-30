@@ -9,6 +9,7 @@ final class EditionCrudController extends CrudSecuriseController
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id')->hideOnForm();
+        yield \EasyCorp\Bundle\EasyAdminBundle\Field\ImageField::new('urlCouverture','Couverture')->onlyOnIndex();
         yield AssociationField::new('oeuvre','Œuvre')->setFormTypeOption('disabled',$pageName==='edit');
         yield TextField::new('isbn','ISBN')->setRequired(false);
         yield TextField::new('editeur','Éditeur')->setRequired(false);

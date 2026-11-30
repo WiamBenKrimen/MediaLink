@@ -1,0 +1,2 @@
+{% set libelles = {'EN_COURS':'En cours','RETOURNE':'Retourné','PERDU':'Perdu','DISPONIBLE':'Disponible','EMPRUNTE':'Emprunté','RESERVE':'Réservé','EN_TRANSIT':'En transit','INDISPONIBLE':'Indisponible','EN_ATTENTE':'En attente','ATTRIBUEE':'Attribuée','SATISFAITE':'Satisfaite','ANNULEE':'Annulée','EXPIREE':'Expirée','DEMANDE':'Demandé','RECU':'Reçu','ANNULE':'Annulé','PAYEE':'Payée','NON_PAYEE':'Non payée'} %}
+<span class="status-badge status-{{ statut|lower }}">{{ libelles[statut]|default(statut|replace({'_':' '})) }}</span>

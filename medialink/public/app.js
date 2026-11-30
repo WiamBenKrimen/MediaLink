@@ -27,3 +27,4 @@ document.addEventListener('submit', event => {
     const message = event.target.dataset.confirm;
     if (message && !window.confirm(message)) { event.preventDefault(); event.stopImmediatePropagation(); }
 }, true);
+document.querySelectorAll('form[data-loading]').forEach(form => form.addEventListener('submit', event => { if (!event.defaultPrevented) form.querySelector('.loading-message')?.removeAttribute('hidden'); }));

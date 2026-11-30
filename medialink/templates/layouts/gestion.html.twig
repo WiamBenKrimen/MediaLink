@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+{% block stylesheets %}<link rel="stylesheet" href="{{ asset('styles/admin.css') }}">{% endblock %}
+{% block body %}
+<div class="workspace">
+<aside class="workspace-sidebar" aria-label="Navigation professionnelle">
+<a class="workspace-brand" href="{{ path('admin') }}">Media<span>Link</span><small>ESPACE PROFESSIONNEL</small></a>
+{% include 'components/sidebar.html.twig' %}
+</aside>
+<div class="workspace-content">
+<header class="workspace-topbar"><div><a href="{{ path('admin') }}">Administration</a> / {{ titre|default('Gestion') }}</div><div><span class="user-avatar" aria-hidden="true">{{ app.user.prenom|slice(0,1) }}</span> {{ app.user.prenom }} {{ app.user.nom }} <small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Bibliothécaire' }}</small></div></header>
+<div class="workspace-page">{% block gestion %}{% endblock %}</div>
+</div></div>
+{% endblock %}

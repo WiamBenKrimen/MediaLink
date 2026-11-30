@@ -21,6 +21,19 @@ abstract class CrudSecuriseController extends AbstractCrudController
         };
         return $crud->setEntityLabelInSingular($singulier)->setEntityLabelInPlural($pluriel)->setPaginatorPageSize(25)->setDefaultSort(['id'=>'DESC']);
     }
+    public function configureFilters(\EasyCorp\Bundle\EasyAdminBundle\Config\Filters $filters): \EasyCorp\Bundle\EasyAdminBundle\Config\Filters
+    {
+        $champs=match(static::getEntityFqcn()){
+            \App\Entity\Oeuvre::class=>['titre','typeDocument','archivee'],
+            \App\Entity\Edition::class=>['oeuvre','editeur','anneePublication','langue'],
+            \App\Entity\Exemplaire::class=>['edition','mediatheque','statut','etatPhysique'],
+            \App\Entity\Utilisateur::class=>['nom','email','actif'],
+            default=>['id'],
+        };
+        foreach($champs as $champ){$filters->add($champ);}
+        return $filters;
+    }
+
     public function configureActions(Actions $actions): Actions
     {
         return $actions->add(Crud::PAGE_INDEX,Action::DETAIL)->disable(Action::DELETE,Action::BATCH_DELETE);
