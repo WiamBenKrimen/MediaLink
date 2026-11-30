@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Entity;
+
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity]
+#[ORM\Table(name: 'exemplaire')]
+class Exemplaire
+{
+    #[ORM\Id, ORM\GeneratedValue, ORM\Column]
+    private ?int $id = null;
+
+    public function getId(): ?int { return $this->id; }
+
+    #[ORM\ManyToOne(targetEntity: Edition::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    private Edition $edition;
+
+    public function getEdition(): Edition { return $this->edition; }
+    public function setEdition(Edition $valeur): self { $this->edition = $valeur; return $this; }
+
+    #[ORM\ManyToOne(targetEntity: Mediatheque::class)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    private Mediatheque $mediatheque;
+
+    public function getMediatheque(): Mediatheque { return $this->mediatheque; }
+    public function setMediatheque(Mediatheque $valeur): self { $this->mediatheque = $valeur; return $this; }
+
+    #[ORM\Column(type: 'string', length: 80, unique: true)]
+    private string $codeBarres;
+
+    public function getCodeBarres(): string { return $this->codeBarres; }
+    public function setCodeBarres(string $valeur): self { $this->codeBarres = $valeur; return $this; }
+
+    #[ORM\Column(type: 'string', length: 20)]
+    private string $statut;
+
+    public function getStatut(): string { return $this->statut; }
+    public function setStatut(string $valeur): self { $this->statut = $valeur; return $this; }
+
+    #[ORM\Column(type: 'string', length: 20)]
+    private string $etatPhysique;
+
+    public function getEtatPhysique(): string { return $this->etatPhysique; }
+    public function setEtatPhysique(string $valeur): self { $this->etatPhysique = $valeur; return $this; }
+
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2, nullable: true)]
+    private ?string $prixRemplacement = null;
+
+    public function getPrixRemplacement(): ?string { return $this->prixRemplacement; }
+    public function setPrixRemplacement(?string $valeur): self { $this->prixRemplacement = $valeur; return $this; }
+    public function __toString(): string { return $this->codeBarres; }
+}
