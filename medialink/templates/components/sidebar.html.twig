@@ -1,8 +1,53 @@
-<nav class="workspace-menu">
-<p>GÉNÉRAL</p><a href="{{ path('admin') }}"><i data-lucide="layout-dashboard" aria-hidden="true"></i> Tableau de bord</a>
-<p>CATALOGUE</p>{% for route,label in {'admin_oeuvre_index':'Œuvres','admin_edition_index':'Éditions','admin_exemplaire_index':'Exemplaires','admin_contributeur_index':'Contributeurs'} %}<a href="{{ path(route) }}"><i data-lucide="book-open" aria-hidden="true"></i> {{ label }}</a>{% endfor %}
-<p>ADHÉRENTS</p><a href="{{ path('admin_adherent_index') }}"><i data-lucide="users" aria-hidden="true"></i> Adhérents</a><a href="{{ path('gestion_abonnements') }}">Abonnements</a>{% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin_formule_abonnement_index') }}">Formules d’abonnement</a>{% endif %}
-<p>CIRCULATION</p>{% for route,label in {'gestion_emprunts':'Emprunts','gestion_nouvel_emprunt':'Nouvel emprunt','gestion_retours':'Retours','gestion_reservations':'Réservations','gestion_transferts':'Transferts','gestion_penalites':'Pénalités'} %}<a href="{{ path(route) }}" {% if app.request.attributes.get('_route') == route %}aria-current="page"{% endif %}><i data-lucide="arrow-right-left" aria-hidden="true"></i> {{ label }}</a>{% endfor %}
-<p>OUTILS</p>{% for route,label in {'gestion_import':'Import ISBN','gestion_statistiques':'Statistiques'} %}<a href="{{ path(route) }}" {% if app.request.attributes.get('_route') == route %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
-{% if is_granted('ROLE_ADMIN') %}<p>ADMINISTRATION</p><a href="{{ path('admin_mediatheque_index') }}">Médiathèques</a><a href="{{ path('admin_utilisateur_index') }}">Utilisateurs</a>{% endif %}
+{% import 'components/_sidebar_icons.html.twig' as icons %}
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% set propreProfil = route == 'admin_utilisateur_detail' and app.request.attributes.get('entityId') == app.user.id %}
+{% set groupes = [
+{id:'catalogue',label:'Catalogue',items:[
+{label:'Œuvres',route:'admin_oeuvre_index',prefix:'admin_oeuvre_',permission:null},
+{label:'Éditions',route:'admin_edition_index',prefix:'admin_edition_',permission:null},
+{label:'Exemplaires',route:'admin_exemplaire_index',prefix:'admin_exemplaire_',permission:null},
+{label:'Contributeurs',route:'admin_contributeur_index',prefix:'admin_contributeur_',permission:null},
+{label:'Contributions',route:'admin_contribution_index',prefix:'admin_contribution_',permission:null}]},
+{id:'adherents',label:'Adhérents',items:[
+{label:'Liste des adhérents',route:'admin_adherent_index',prefix:'admin_adherent_',permission:null},
+{label:'Abonnements',route:'gestion_abonnements',prefix:'gestion_abonnements',permission:null},
+{label:'Formules d’abonnement',route:'admin_formule_abonnement_index',prefix:'admin_formule_abonnement_',permission:'ROLE_ADMIN'}]},
+{id:'circulation',label:'Circulation',items:[
+{label:'Emprunts',route:'gestion_emprunts',prefix:'gestion_emprunts',permission:null},
+{label:'Retours',route:'gestion_retours',prefix:'gestion_retours',permission:null},
+{label:'Réservations',route:'gestion_reservations',prefix:'gestion_reservations',permission:null},
+{label:'Transferts',route:'gestion_transferts',prefix:'gestion_transferts',permission:null},
+{label:'Pénalités',route:'gestion_penalites',prefix:'gestion_penalites',permission:null}]},
+{id:'outils',label:'Outils',items:[
+{label:'Statistiques',route:'gestion_statistiques',prefix:'gestion_statistiques',permission:null},
+{label:'Import Open Library',route:'gestion_import',prefix:'gestion_import',permission:null}]},
+{id:'administration',label:'Administration',items:[
+{label:'Médiathèques',route:'admin_mediatheque_index',prefix:'admin_mediatheque_',permission:'ROLE_ADMIN'},
+{label:'Utilisateurs',route:'admin_utilisateur_index',prefix:'admin_utilisateur_',permission:'ROLE_ADMIN'},
+{label:'Mon profil',route:'admin_utilisateur_detail',prefix:'__profil',permission:'ROLE_ADMIN',params:{entityId:app.user.id}}]}
+] %}
+<div id="ml-admin-sidebar" class="ml-sidebar" aria-label="Navigation professionnelle">
+<header class="ml-sidebar-header"><a href="{{ path('admin') }}" class="ml-sidebar-brand" aria-label="MediaLink, tableau de bord"><span class="ml-brand-icon">{{ icons.icon('catalogue') }}</span><span class="ml-brand-label">Media<span>Link</span><small>ESPACE PROFESSIONNEL</small></span></a><button type="button" class="ml-sidebar-close" data-sidebar-close aria-label="Fermer la navigation">{{ icons.icon('close') }}</button></header>
+<button type="button" class="ml-sidebar-collapse ml-nav-control" data-sidebar-collapse aria-controls="ml-admin-sidebar" aria-expanded="true" aria-label="Réduire la navigation" data-tooltip="Réduire la navigation">{{ icons.icon('collapse') }}<span class="ml-nav-label">Réduire le menu</span></button>
+<nav class="ml-sidebar-nav" aria-label="Menu du back-office">
+<a class="ml-nav-root ml-nav-control" href="{{ path('admin') }}" {% if route == 'admin' %}aria-current="page"{% endif %} aria-label="Tableau de bord" data-tooltip="Tableau de bord">{{ icons.icon('dashboard') }}<span class="ml-nav-label">Tableau de bord</span></a>
+{% for groupe in groupes %}
+{% set items = groupe.items|filter(item => item.permission is null or is_granted(item.permission)) %}
+{% if items|length %}
+{% set ouvert = false %}
+{% for item in items %}{% if route starts with item.prefix or (item.route == 'gestion_emprunts' and route == 'gestion_nouvel_emprunt') or (item.prefix == '__profil' and propreProfil) %}{% set ouvert = true %}{% endif %}{% endfor %}
+<section class="ml-nav-group" data-sidebar-group="{{ groupe.id }}" data-route-active="{{ ouvert ? 'true' : 'false' }}">
+<button type="button" id="ml-toggle-{{ groupe.id }}" class="ml-nav-root ml-nav-control" data-sidebar-toggle aria-expanded="{{ ouvert ? 'true' : 'false' }}" aria-controls="ml-submenu-{{ groupe.id }}" aria-label="{{ groupe.label }}" data-tooltip="{{ groupe.label }}">{{ icons.icon(groupe.id) }}<span class="ml-nav-label">{{ groupe.label }}</span><span class="ml-nav-chevron">{{ icons.icon('chevron') }}</span></button>
+<div id="ml-submenu-{{ groupe.id }}" class="ml-nav-submenu" {% if not ouvert %}hidden{% endif %}><div class="ml-nav-submenu-inner">
+{% for item in items %}
+{% set actif = (route starts with item.prefix and not (item.prefix == 'admin_utilisateur_' and propreProfil)) or (item.prefix == '__profil' and propreProfil) or (item.route == 'gestion_emprunts' and route == 'gestion_nouvel_emprunt') %}
+<a href="{{ path(item.route,item.params|default({})) }}" {% if actif %}aria-current="page"{% endif %}>{{ item.label }}</a>
+{% endfor %}
+</div></div>
+</section>
+{% endif %}{% endfor %}
 </nav>
+<footer class="ml-sidebar-footer"><a class="ml-nav-control ml-footer-link" href="{{ path('accueil') }}" aria-label="Voir le site public" data-tooltip="Voir le site public">{{ icons.icon('public') }}<span class="ml-nav-label">Voir le site public</span></a>
+<form method="post" action="{{ path('app_logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="ml-nav-control ml-footer-link" aria-label="Déconnexion" data-tooltip="Déconnexion">{{ icons.icon('logout') }}<span class="ml-nav-label">Déconnexion</span></button></form>
+<div class="ml-sidebar-user"><span class="ml-user-avatar" aria-hidden="true">{{ app.user.prenom|slice(0,1)|upper }}{{ app.user.nom|slice(0,1)|upper }}</span><div class="ml-user-info"><strong>{{ app.user.prenom }} {{ app.user.nom }}</strong><small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Bibliothécaire' }}</small></div></div></footer>
+</div>

@@ -23,7 +23,13 @@ async function capture(nom,largeur=1440,hauteur=900){
     await c('Emulation.setDeviceMetricsOverride',{width:largeur,height:hauteur,deviceScaleFactor:1,mobile:false});
     await e("document.fonts.ready");
     await new Promise(ok=>setTimeout(ok,500));
-    if(largeur<992 && await e("document.querySelector('.ea-sidebar')!==null")){
+    if(largeur<992 && await e("document.getElementById('ml-admin-sidebar')!==null")){
+        if(!await e("document.getElementById('ml-admin-sidebar').inert"))throw new Error('Menu mobile ouvert sans action');
+        await e("document.querySelector('[data-sidebar-open]').click()");
+        if(!await e("document.querySelector('[data-sidebar-open]').getAttribute('aria-expanded')==='true'"))throw new Error('Menu administration inaccessible');
+        await e("document.querySelector('[data-sidebar-close]').click()");
+        await new Promise(ok=>setTimeout(ok,250));
+    }else if(largeur<992 && await e("document.querySelector('.ea-sidebar')!==null")){
         if(!await e("getComputedStyle(document.querySelector('.ea-sidebar')).visibility==='hidden'"))throw new Error('Menu mobile ouvert sans action');
         await e("document.querySelector('#navigation-toggler').click()");
         if(!await e("document.querySelector('#navigation-toggler').getAttribute('aria-expanded')==='true'"))throw new Error('Menu administration inaccessible');

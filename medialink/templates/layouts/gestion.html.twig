@@ -1,13 +1,11 @@
 {% extends 'base.html.twig' %}
-{% block stylesheets %}<link rel="stylesheet" href="{{ asset('styles/admin.css') }}">{% endblock %}
+{% block stylesheets %}<script src="{{ asset('scripts/sidebar-admin.js') }}" defer></script><link rel="stylesheet" href="{{ asset('styles/admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/sidebar-admin.css') }}">{% endblock %}
 {% block body %}
 <div class="workspace">
-<aside class="workspace-sidebar" aria-label="Navigation professionnelle">
-<a class="workspace-brand" href="{{ path('admin') }}">Media<span>Link</span><small>ESPACE PROFESSIONNEL</small></a>
-{% include 'components/sidebar.html.twig' %}
-</aside>
+<aside class="workspace-sidebar">{% include 'components/sidebar.html.twig' %}</aside>
 <div class="workspace-content">
-<header class="workspace-topbar"><div><a href="{{ path('admin') }}">Administration</a> / {{ titre|default('Gestion') }}</div><div><span class="user-avatar" aria-hidden="true">{{ app.user.prenom|slice(0,1) }}</span> {{ app.user.prenom }} {{ app.user.nom }} <small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Bibliothécaire' }}</small></div></header>
+<header class="workspace-topbar"><div class="ml-workspace-breadcrumb">{% import 'components/_sidebar_icons.html.twig' as icons %}<button type="button" class="ml-sidebar-mobile-button" data-sidebar-open aria-controls="ml-admin-sidebar" aria-expanded="false" aria-label="Ouvrir la navigation">{{ icons.icon('menu') }}</button><span><a href="{{ path('admin') }}">Administration</a> / {{ titre|default('Gestion') }}</span></div><div><span class="user-avatar" aria-hidden="true">{{ app.user.prenom|slice(0,1) }}</span> {{ app.user.prenom }} {{ app.user.nom }} <small>{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Bibliothécaire' }}</small></div></header>
 <div class="workspace-page">{% block gestion %}{% endblock %}</div>
 </div></div>
+<button type="button" class="ml-sidebar-backdrop" data-sidebar-backdrop aria-label="Fermer la navigation" tabindex="-1" hidden></button>
 {% endblock %}
