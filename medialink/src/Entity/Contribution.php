@@ -7,6 +7,7 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
+#[\Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity(fields: ['oeuvre','contributeur','roleContributeur','edition'], ignoreNull: false, message: 'Cette contribution existe déjà.')]
 #[ORM\UniqueConstraint(name: 'uniq_contribution_portee', columns: ['oeuvre_id', 'contributeur_id', 'role_contributeur', 'portee_id'])]
 #[ORM\Table(name: 'contribution')]
 class Contribution
@@ -38,6 +39,7 @@ class Contribution
     public function setEdition(?Edition $valeur): self { $this->edition = $valeur; return $this; }
 
     #[ORM\Column(type: 'string', length: 20)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 20, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
     private string $roleContributeur;
 
     public function getRoleContributeur(): string { return $this->roleContributeur; }
@@ -45,4 +47,16 @@ class Contribution
 
     #[ORM\Column(name: 'portee_id', type: 'integer', nullable: true, insertable: false, updatable: false, columnDefinition: 'INT GENERATED ALWAYS AS (COALESCE(edition_id, 0)) STORED', generated: 'ALWAYS')]
     private ?int $porteeId = null;
+
+    #[\Symfony\Component\Validator\Constraints\Callback]
+    public function verifierCoherence(\Symfony\Component\Validator\Context\ExecutionContextInterface $contexte): void
+    {
+        if (!isset($this->roleContributeur,$this->oeuvre)) { return; }
+        if ($this->edition !== null && $this->edition->getOeuvre() !== $this->oeuvre) {
+            $contexte->buildViolation('Cette édition appartient à une autre œuvre.')->atPath('edition')->addViolation();
+        }
+        if (($this->roleContributeur === 'AUTEUR' && $this->edition !== null) || (in_array($this->roleContributeur,['TRADUCTEUR','ILLUSTRATEUR'],true) && $this->edition === null)) {
+            $contexte->buildViolation('Un auteur concerne l’œuvre ; un traducteur ou illustrateur concerne une édition.')->atPath('edition')->addViolation();
+        }
+    }
 }

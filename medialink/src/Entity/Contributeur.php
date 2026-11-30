@@ -16,6 +16,8 @@ class Contributeur
     public function getId(): ?int { return $this->id; }
 
     #[ORM\Column(type: 'string', length: 255)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 255, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
+    #[\Symfony\Component\Validator\Constraints\NotBlank(message: 'Ce champ est obligatoire.')]
     private string $nom;
 
     public function getNom(): string { return $this->nom; }

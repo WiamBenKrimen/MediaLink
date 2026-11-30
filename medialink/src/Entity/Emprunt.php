@@ -49,6 +49,7 @@ class Emprunt
     public function setDateRetourEffective(?\DateTimeImmutable $valeur): self { $this->dateRetourEffective = $valeur; return $this; }
 
     #[ORM\Column(type: 'string', length: 20)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 20, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
     private string $statut;
 
     public function getStatut(): string { return $this->statut; }

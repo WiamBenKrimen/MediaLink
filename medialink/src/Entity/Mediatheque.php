@@ -16,12 +16,16 @@ class Mediatheque
     public function getId(): ?int { return $this->id; }
 
     #[ORM\Column(type: 'string', length: 150)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 150, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
+    #[\Symfony\Component\Validator\Constraints\NotBlank(message: 'Ce champ est obligatoire.')]
     private string $nom;
 
     public function getNom(): string { return $this->nom; }
     public function setNom(string $valeur): self { $this->nom = $valeur; return $this; }
 
     #[ORM\Column(type: 'string', length: 255)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 255, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
+    #[\Symfony\Component\Validator\Constraints\NotBlank(message: 'Ce champ est obligatoire.')]
     private string $adresse;
 
     public function getAdresse(): string { return $this->adresse; }

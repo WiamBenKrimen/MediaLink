@@ -64,6 +64,7 @@ class Reservation
     public function setDateExpiration(?\DateTimeImmutable $valeur): self { $this->dateExpiration = $valeur; return $this; }
 
     #[ORM\Column(type: 'string', length: 20)]
+    #[\Symfony\Component\Validator\Constraints\Length(max: 20, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
     private string $statut;
 
     public function getStatut(): string { return $this->statut; }
