@@ -60,3 +60,11 @@ Une réservation expirée ou annulée libère l'exemplaire pour le suivant.
 Dans Pénalités, rechercher le document ou l'adhérent puis Enregistrer le paiement et confirmer.
 Il s'agit d'enregistrer un règlement effectué auprès du personnel, sans paiement bancaire en ligne.
 La date de paiement est conservée ; un second enregistrement est refusé.
+
+## Écrans finalisés
+- /gestion/nouvel-emprunt : rechercher le nom/email, sélectionner l’adhérent, rechercher le code-barres/titre, sélectionner l’exemplaire et vérifier le résumé avant validation.
+- /gestion/retours : saisir le code-barres exact d’un prêt en cours ; vérifier retard, état et réservations avant d’enregistrer le retour.
+- /mon-espace/profil : modifier nom, prénom et téléphone ; l’email et les droits restent gérés par le personnel.
+- /gestion/statistiques : choisir les dates et consulter les formules affichées. Les KPI décrivent la situation actuelle.
+- /gestion/import-isbn : rechercher un ISBN, relire/modifier la notice puis confirmer. L’onglet lot importe jusqu’à vingt ISBN et fournit le rapport.
+Voir STATISTIQUES_ET_IMPORT.md pour les limites et VALIDATION.md pour les résultats.

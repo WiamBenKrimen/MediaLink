@@ -1,0 +1,756 @@
+# MEDIALINK — FINALISATION COMPLÈTE DU PROJET ET HARMONISATION UI/UX
+
+Tu agis comme un ingénieur Full Stack senior, expert Symfony, Doctrine, MySQL, sécurité web et design UI/UX professionnel.
+
+Tu travailles sur le projet MediaLink existant, développé dans le cadre du PFE Challenge EMC 2026, sujet 4 : Gestion d'un réseau de médiathèques.
+
+Le projet est disponible dans :
+
+C:\Users\user\Desktop\MediaLink\medialink
+
+L'application fonctionne avec Docker sur :
+
+http://localhost:8088
+
+Le développement des cinq premières priorités a déjà commencé.
+
+Ta mission est de vérifier, corriger et finaliser toutes les fonctionnalités métier et toutes les interfaces du projet, en respectant strictement le cahier des charges officiel.
+
+## 1. CONSIGNE PRIORITAIRE — IDENTITÉ GRAPHIQUE
+
+Actuellement, certaines interfaces développées ne respectent pas les couleurs et le design de la page d'accueil.
+
+Cela doit être corrigé.
+
+La page d'accueil actuelle de MediaLink, inspirée du CERN Library Catalogue, constitue désormais la référence graphique officielle pour toute l'application.
+
+Avant de modifier les interfaces :
+
+- Examiner le véritable rendu de la page d'accueil.
+- Examiner les fichiers CSS existants.
+- Identifier les couleurs, polices, espacements, boutons, bordures et icônes utilisés.
+- Réutiliser ces éléments dans toutes les pages.
+- Ne pas remplacer l'identité graphique existante.
+- Ne pas refaire la page d'accueil si elle respecte déjà les exigences validées.
+
+Toutes les pages doivent donner l'impression d'appartenir au même produit.
+
+## 2. DESIGN SYSTEM GLOBAL OBLIGATOIRE
+
+Centraliser les variables graphiques dans un fichier CSS global réutilisable.
+
+Palette officielle :
+
+- Primary : #2b2f36.
+- Primary dark : #21252b.
+- Accent : #f58220.
+- Accent hover : #dc6b10.
+- Background : #f7f7f7.
+- Surface : #ffffff.
+- Text primary : #2b2f36.
+- Text secondary : #777777.
+- Border : #e5e7eb.
+- Success : #2e9e4f.
+- Danger : #dc2626.
+- Warning : #b45309.
+- Info et liens : #1a73e8.
+
+Respecter les couleurs effectivement validées sur la page d'accueil si certaines valeurs diffèrent légèrement.
+
+L'orange représente la couleur d'accent principale de MediaLink.
+
+Le vert est réservé aux statuts positifs, aux disponibilités et aux confirmations.
+
+Le rouge est réservé aux erreurs, aux retards et aux opérations dangereuses.
+
+Ne pas introduire de nouvelle couleur principale bleue, violette ou verte.
+
+### Typographie
+
+Utiliser la même police que la page d'accueil : Inter ou Lato.
+
+- Texte courant : 14 à 16 px.
+- Titres de pages : 26 à 30 px.
+- Titres de sections : 18 à 22 px.
+- Métadonnées : 12 à 14 px.
+
+### Composants
+
+- Bordures fines.
+- Border-radius compris entre 2 et 4 px.
+- Ombres très légères.
+- Boutons rectangulaires.
+- Espacements homogènes.
+- Icônes SVG ou Lucide.
+- Formulaires accessibles.
+- Tableaux professionnels.
+- Focus clavier visible.
+- Contrastes accessibles.
+
+Utiliser une couleur de texte suffisamment contrastée sur les boutons orange.
+
+### Éléments interdits
+
+- Dégradés décoratifs.
+- Glassmorphism.
+- Effets néon.
+- Grandes cartes excessivement arrondies.
+- Emojis comme icônes.
+- Illustrations générées par IA.
+- Couleurs incohérentes entre les pages.
+- Thème Bootstrap bleu par défaut.
+- Thème EasyAdmin laissé dans son apparence par défaut.
+- Design SaaS générique sans identité graphique.
+- Boutons fictifs.
+- Statistiques inventées.
+
+Je veux un portail institutionnel moderne, comparable à une véritable application professionnelle de bibliothèque.
+
+## 3. ARCHITECTURE FRONT-END COMMUNE
+
+Conserver Symfony, Twig, Bootstrap 5, JavaScript natif et EasyAdmin.
+
+Ne pas introduire React, Tailwind ou un deuxième projet front-end.
+
+Organiser les styles et composants de manière cohérente avec la structure existante.
+
+Prévoir notamment :
+
+assets/styles/
+- variables.css
+- global.css
+- components.css
+- catalogue.css
+- adherent.css
+- admin.css
+- security.css
+- responsive.css
+
+templates/
+- base.html.twig
+- layouts/
+- components/
+- accueil/
+- catalogue/
+- adherent/
+- admin/
+- security/
+
+Adapter ces fichiers à l'organisation existante. Ne pas créer de fichiers inutiles ou vides.
+
+Créer des composants réutilisables pour :
+
+- Navbar.
+- Footer.
+- Sidebar.
+- Topbar.
+- Boutons.
+- Formulaires.
+- Tableaux.
+- Pagination.
+- Cartes documents.
+- Cartes emprunts.
+- Badges de statut.
+- Messages flash.
+- États vides.
+- Confirmation des actions.
+
+Personnaliser les variables CSS de Bootstrap et EasyAdmin afin qu'aucune interface ne conserve un thème par défaut incohérent.
+
+## 4. PRIORITÉ 1 — CONNEXION ET SÉCURITÉ
+
+Auditer les développements déjà réalisés.
+
+Finaliser :
+
+- Connexion avec les utilisateurs MySQL.
+- Déconnexion.
+- Rôles administrateur, bibliothécaire et adhérent.
+- Redirection selon le rôle.
+- Comptes désactivés.
+- Contrôle des permissions.
+- Protection des données personnelles.
+- Limitation des tentatives de connexion.
+- Protection CSRF.
+- Hachage des mots de passe.
+- Symfony Voters lorsque nécessaire.
+
+### Design de la page de connexion
+
+Reprendre le logo, la navbar et les couleurs de MediaLink.
+
+Créer une interface en deux colonnes sur desktop :
+
+Colonne gauche :
+
+- Photographie réelle de bibliothèque existante.
+- Logo MediaLink.
+- Présentation courte du réseau.
+
+Colonne droite :
+
+- Formulaire de connexion blanc.
+- Titre Connexion.
+- Adresse email.
+- Mot de passe.
+- Bouton afficher ou masquer le mot de passe.
+- Bouton principal orange.
+- Retour vers le catalogue.
+
+Sur mobile, afficher uniquement les éléments nécessaires au-dessus du formulaire.
+
+Afficher les véritables messages d'erreur Symfony dans un style cohérent.
+
+Ne pas inventer une fonctionnalité de récupération de mot de passe si elle n'existe pas.
+
+## 5. PRIORITÉ 2 — BACK-OFFICE EASYADMIN
+
+EasyAdmin est déjà installé.
+
+Vérifier les écrans existants et compléter ceux qui manquent.
+
+Créer un back-office entièrement personnalisé aux couleurs de MediaLink.
+
+### Sidebar
+
+- Fond anthracite #2b2f36.
+- Logo MediaLink avec accent orange.
+- Texte blanc ou gris clair.
+- Page active mise en évidence en orange.
+- Largeur approximative de 240 px.
+- Icônes linéaires.
+- Sections clairement séparées.
+- Navigation responsive.
+
+Organiser le menu :
+
+GÉNÉRAL
+- Tableau de bord.
+
+CATALOGUE
+- Œuvres.
+- Éditions.
+- Exemplaires.
+- Contributeurs.
+
+ADHÉRENTS
+- Adhérents.
+- Abonnements.
+- Formules d'abonnement.
+
+CIRCULATION
+- Emprunts.
+- Retours.
+- Réservations.
+- Transferts.
+- Pénalités.
+
+OUTILS
+- Import ISBN.
+- Statistiques.
+
+ADMINISTRATION
+- Médiathèques.
+- Utilisateurs.
+
+Respecter les permissions réelles de chaque rôle.
+
+### Topbar
+
+- Fond blanc.
+- Fil d'Ariane.
+- Nom de la page.
+- Avatar.
+- Nom et rôle de l'utilisateur.
+- Accès au catalogue public.
+- Déconnexion.
+
+### Pages CRUD
+
+Créer tous les écrans de gestion nécessaires.
+
+Chaque écran doit contenir, lorsque pertinent :
+
+- Titre.
+- Description courte.
+- Bouton Ajouter orange.
+- Barre de recherche.
+- Filtres.
+- Tableau responsive.
+- Pagination.
+- Actions Voir, Modifier, Archiver.
+- Statuts cohérents.
+- Messages de confirmation.
+
+Utiliser des miniatures de couverture pour les documents.
+
+Interdire la suppression destructive des données possédant un historique métier.
+
+Ne pas exposer les opérations métier sensibles sous forme de simples modifications CRUD des statuts.
+
+## 6. PRIORITÉ 3 — EMPRUNTS ET RETOURS
+
+Vérifier les services métier déjà développés.
+
+Finaliser :
+
+- Vérification de l'abonnement.
+- Vérification du quota.
+- Disponibilité de l'exemplaire.
+- Priorité des réservations.
+- Calcul des dates de retour.
+- Enregistrement des emprunts.
+- Enregistrement des retours.
+- Transactions et verrouillage.
+- Protection contre les doubles emprunts simultanés.
+
+### Interface Nouvel emprunt
+
+Créer un véritable écran métier professionnel.
+
+Afficher :
+
+- Recherche d'un adhérent.
+- Informations sur l'abonnement.
+- Quota utilisé et quota disponible.
+- Recherche d'un exemplaire par code-barres ou titre.
+- Couverture du document.
+- Médiathèque.
+- Disponibilité.
+- Date de retour calculée.
+- Bouton orange Valider l'emprunt.
+
+Afficher clairement les raisons d'un éventuel refus.
+
+### Interface Retour
+
+Afficher :
+
+- Champ de recherche par code-barres.
+- Informations du document.
+- Informations de l'adhérent.
+- Date de retour prévue.
+- Retard éventuel.
+- État physique.
+- Pénalité éventuelle.
+- Réservation en attente éventuelle.
+- Bouton Enregistrer le retour.
+
+Toutes les informations doivent provenir du back-end réel.
+
+## 7. PRIORITÉ 4 — RÉSERVATIONS ET PROLONGATIONS
+
+Implémenter et vérifier :
+
+- File d'attente FIFO.
+- Ordre par date de réservation puis identifiant.
+- Attribution des exemplaires.
+- Annulation.
+- Expiration après 48 heures de mise à disposition.
+- Passage au réservant suivant.
+- Réservation dans l'autre médiathèque.
+- Prolongation refusée lorsqu'un autre adhérent attend.
+
+Créer une interface de gestion des réservations avec :
+
+- Document.
+- Adhérent.
+- Position dans la file.
+- Médiathèque de retrait.
+- Date de réservation.
+- Date d'expiration.
+- Statut.
+- Actions autorisées.
+
+Utiliser des badges cohérents avec le Design System.
+
+Ne pas permettre de contourner la file FIFO depuis EasyAdmin.
+
+Prévoir et documenter le traitement périodique des expirations.
+
+## 8. PRIORITÉ 5 — PÉNALITÉS ET TRANSFERTS
+
+Finaliser la gestion :
+
+- Des retards.
+- Des pertes.
+- Des dégradations.
+- Des montants des pénalités.
+- De l'enregistrement des paiements.
+- Des transferts entre les deux médiathèques.
+
+### Interface Pénalités
+
+Afficher :
+
+- Adhérent.
+- Document.
+- Motif.
+- Montant en MAD.
+- Date.
+- Statut de paiement.
+- Action Enregistrer le paiement.
+
+Ne pas intégrer de paiement bancaire fictif.
+
+### Interface Transferts
+
+Afficher :
+
+- Document.
+- Code-barres.
+- Médiathèque de départ.
+- Médiathèque d'arrivée.
+- Date de demande.
+- Date d'envoi.
+- Date de réception.
+- Statut.
+- Actions autorisées.
+
+Afficher une progression visuelle simple :
+
+Demandé → En transit → Reçu.
+
+Utiliser les véritables règles métier pour contrôler les transitions.
+
+## 9. PRIORITÉ 6 — ESPACE ADHÉRENT
+
+Créer un espace personnel inspiré de la capture Brooklyn Public Library fournie, tout en appliquant l'identité graphique MediaLink anthracite et orange.
+
+Ne pas reprendre les couleurs originales de Brooklyn.
+
+Conserver la navbar publique existante.
+
+Créer un espace sobre avec un fond gris clair, un titre de page et une navigation par onglets.
+
+Onglets :
+
+- Mes emprunts.
+- Mes réservations.
+- Historique.
+- Mes pénalités.
+- Mon profil.
+
+L'onglet actif doit être souligné en orange.
+
+### En-tête
+
+Afficher :
+
+- Bonjour, prénom.
+- Formule d'abonnement.
+- Date d'expiration.
+- Statut de l'abonnement.
+- Nombre d'emprunts utilisés sur le quota autorisé.
+
+### Mes emprunts
+
+Afficher trois cartes par ligne sur ordinateur.
+
+Chaque carte contient :
+
+- Date limite de retour en haut.
+- Couverture à gauche.
+- Titre et auteur à droite.
+- Type du document.
+- Code-barres.
+- Médiathèque.
+- Statut.
+- Nombre de prolongations.
+- Bouton orange Prolonger.
+
+Si la prolongation est interdite, afficher un message explicatif.
+
+Afficher les retards avec un accent rouge discret.
+
+### Mes réservations
+
+Afficher :
+
+- Couverture.
+- Titre.
+- Date de réservation.
+- Position réelle dans la file.
+- Médiathèque de retrait.
+- Date limite de récupération.
+- Statut.
+- Bouton Annuler.
+
+### Historique
+
+Créer un tableau professionnel avec recherche et pagination lorsque nécessaire.
+
+### Mes pénalités
+
+Afficher le montant total non réglé et le détail des pénalités.
+
+### Mon profil
+
+Afficher les informations personnelles et les modifications autorisées.
+
+Toutes les informations doivent être limitées à l'utilisateur connecté.
+
+Vérifier systématiquement les permissions côté serveur.
+
+## 10. PRIORITÉ 7 — TABLEAU DE BORD ET STATISTIQUES
+
+Créer un tableau de bord professionnel utilisant les couleurs MediaLink.
+
+Ne pas utiliser de chiffres fictifs.
+
+Afficher les indicateurs réels :
+
+- Nombre d'œuvres.
+- Nombre d'exemplaires.
+- Exemplaires disponibles.
+- Adhérents actifs.
+- Emprunts en cours.
+- Emprunts en retard.
+- Réservations en attente.
+- Transferts en cours.
+- Pénalités non payées.
+
+Utiliser des cartes KPI compactes, blanches, avec bordures fines et icônes orange.
+
+Ajouter des graphiques Chart.js utilisant principalement l'anthracite, l'orange et des couleurs secondaires cohérentes.
+
+Statistiques obligatoires :
+
+- Taux de rotation des documents.
+- Documents les plus empruntés.
+- Documents jamais empruntés.
+
+Ajouter également, si pertinent :
+
+- Évolution des emprunts.
+- Répartition des documents par type.
+- Répartition par médiathèque.
+
+Calculer les statistiques à partir des repositories Doctrine.
+
+Documenter les formules et périodes de calcul.
+
+## 11. PRIORITÉ 8 — OPEN LIBRARY
+
+Créer une interface d'importation professionnelle, cohérente avec le back-office.
+
+Prévoir deux onglets :
+
+- Importation par ISBN.
+- Importation par lot.
+
+### Importation individuelle
+
+Afficher :
+
+- Champ ISBN.
+- Bouton orange Rechercher.
+- Indicateur de chargement.
+- Couverture.
+- Titre.
+- Auteurs.
+- Éditeur.
+- Année.
+- Langue.
+- Prévisualisation modifiable.
+- Bouton Importer.
+
+### Importation par lot
+
+Permettre l'importation d'une liste d'ISBN ou d'un CSV.
+
+Afficher un rapport réel avec :
+
+- Documents importés.
+- Doublons.
+- ISBN invalides.
+- Erreurs réseau.
+- Données manquantes.
+
+Ne pas écraser automatiquement les informations existantes.
+
+Gérer les timeouts et les indisponibilités de l'API.
+
+Ne pas inventer de réponse Open Library.
+
+## 12. PRIORITÉ 9 — TESTS COMPLETS
+
+Auditer les tests existants et compléter les tests manquants conformément au cahier des charges.
+
+Tester :
+
+- Authentification.
+- Permissions des trois rôles.
+- Comptes désactivés.
+- Accès interdits.
+- Accès aux données d'un autre adhérent.
+- CSRF.
+- Emprunts.
+- Quotas.
+- Abonnements expirés.
+- Retours.
+- Concurrence.
+- Réservations FIFO.
+- Expiration.
+- Prolongations.
+- Pénalités.
+- Transferts.
+- Open Library.
+- Catalogue public.
+
+Utiliser une base de test distincte.
+
+Ne jamais exécuter de tests destructifs sur la base principale.
+
+Exécuter réellement les tests et corriger les anomalies.
+
+Ne jamais inventer des résultats.
+
+## 13. PRIORITÉ 10 — LIVRAISON EMC
+
+Vérifier les exigences exactes des fichiers officiels dans references/.
+
+Finaliser :
+
+- README.md.
+- docs/MODELE.md.
+- docs/DECISIONS.md.
+- INSTALL.md.
+- .env.example.
+- Migrations Doctrine.
+- Configuration Docker.
+- Tests.
+- Note conceptuelle d'une page à valider par moi.
+- Préparation de l'archive des traces IA.
+
+Vérifier le démarrage sur un environnement propre sans toucher à la base actuelle.
+
+Vérifier que les migrations permettent de créer la base depuis zéro.
+
+Documenter l'installation initiale et le chargement volontaire des fixtures.
+
+Préparer la publication GitHub publique.
+
+Ne publier aucun secret.
+
+Ne pas publier les données personnelles ou l'archive officielle du challenge sans autorisation appropriée.
+
+## 14. AUDIT DE SÉCURITÉ OBLIGATOIRE
+
+Vérifier :
+
+- Hachage sécurisé des mots de passe.
+- Requêtes paramétrées.
+- Protection CSRF.
+- Échappement automatique Twig.
+- Validation serveur.
+- Contrôle des rôles.
+- Protection IDOR.
+- Absence d'élévation de privilèges.
+- Limitation des tentatives de connexion.
+- Protection des comptes désactivés.
+- Absence de secrets dans Git.
+- Transactions et verrous.
+- Cohérence des contraintes MySQL.
+- Sécurité des imports CSV et des appels HTTP externes.
+- Dépendances vulnérables.
+
+Ne jamais considérer qu'une interface est sécurisée uniquement parce qu'un bouton est masqué.
+
+## 15. AUDIT VISUEL GLOBAL
+
+Lancer l'application existante et examiner réellement toutes les pages.
+
+Vérifier :
+
+- Accueil.
+- Catalogue.
+- Fiches documents.
+- Connexion.
+- Back-office.
+- Pages CRUD.
+- Nouvel emprunt.
+- Retour.
+- Réservations.
+- Transferts.
+- Pénalités.
+- Espace adhérent.
+- Statistiques.
+- Import ISBN.
+
+Comparer les couleurs et composants avec la page d'accueil MediaLink.
+
+Corriger toutes les incohérences graphiques.
+
+Vérifier notamment les résolutions :
+
+- 1920 × 1080.
+- 1440 × 900.
+- 1024 × 768.
+- 768 × 1024.
+- 390 × 844.
+
+Si Playwright ou un autre navigateur automatisé est disponible, effectuer des captures réelles et analyser leur rendu.
+
+Corriger les débordements, les problèmes d'alignement, les contrastes et les boutons incohérents.
+
+## 16. RÈGLES DE TRAVAIL
+
+Ne recommence pas le projet depuis zéro.
+
+Ne supprime pas les fonctionnalités déjà développées.
+
+Ne recharge pas les fixtures de la base actuelle.
+
+Ne réinitialise pas MySQL.
+
+Ne supprime pas les volumes Docker.
+
+Ne modifie pas inutilement les entités existantes.
+
+Inspecte les modifications Git en cours et préserve le travail déjà effectué.
+
+Ne crée pas de doublons de contrôleurs, services ou templates.
+
+Si une fonctionnalité existe déjà, vérifie-la et améliore-la plutôt que de la réécrire.
+
+Priorise les fonctionnalités réellement exigées par EMC.
+
+En cas de contradiction, le cahier des charges officiel est prioritaire sur ce prompt.
+
+Effectue des commits Git authentiques et ciblés après chaque phase cohérente.
+
+Ne réécris pas l'historique.
+
+Ne fabrique pas de commits ni de résultats.
+
+Continue de manière autonome sans demander mon intervention pour des opérations ordinaires.
+
+## 17. RAPPORT DE VALIDATION FINAL
+
+À la fin, fournir un tableau contenant :
+
+- Fonctionnalité.
+- État réel : terminée, partielle ou non réalisée.
+- Fichiers principaux concernés.
+- Tests exécutés.
+- Résultats obtenus.
+- Blocages éventuels.
+
+Indiquer également :
+
+- Les URL des interfaces.
+- Les commandes de lancement.
+- Les modalités d'accès aux comptes de démonstration.
+- Les résultats des migrations.
+- Les résultats des tests.
+- Les éventuelles limites connues.
+- Les commits réellement effectués.
+
+Ne pas déclarer le projet parfait sans vérifications réelles.
+
+MON OBJECTIF FINAL :
+
+Une application MediaLink complète, sécurisée, fonctionnelle et moderne, avec une identité visuelle anthracite et orange cohérente sur toutes les interfaces, conforme au cahier des charges EMC et prête à être présentée devant un recruteur.
+
+Commence maintenant par auditer les cinq premières priorités déjà en cours de développement, harmoniser leur design avec la page d'accueil, puis finaliser les priorités 6 à 10.

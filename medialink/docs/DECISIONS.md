@@ -49,3 +49,12 @@ Git initialisé à la racine, application dans medialink/. Aucune publication Gi
 - Une annulation après départ du transfert ne téléporte pas le document : il reste en transit jusqu'à réception, puis revient dans la disponibilité/file locale.
 - La création d'un exemplaire EasyAdmin déclenche l'attribution aux réservations en attente dans la même transaction.
 - Aucun rechargement des fixtures ou changement des données existantes. Les nouveaux scénarios sont exercés dans la base MySQL distincte de test.
+## 2026-11-30 — Harmonisation et finalisation
+- La palette initiale ci-dessus est remplacée par celle de l’accueil validé : Inter, anthracite #2b2f36, orange #f58220. Variables centralisées, texte anthracite sur les boutons orange.
+- Navbar/footer partagés ; mise en page professionnelle et EasyAdmin personnalisé, tableaux à défilement local sur mobile.
+- Les aperçus de prêt sont indicatifs ; les services transactionnels revérifient les règles et la disponibilité à la validation.
+- Le profil autorise nom, prénom et téléphone du seul compte connecté. Email, rôle, activation et mot de passe restent hors du formulaire ; champs supplémentaires rejetés.
+- L’en-tête personnel utilise l’abonnement actuellement valide plutôt que celui dont la fin est la plus lointaine.
+- Statistiques et import : formules, limites et sources dans STATISTIQUES_ET_IMPORT.md.
+- Installation autonome sans montage du code hôte, volumes isolés, secrets locaux, migrations au démarrage et fixtures volontaires seulement sur base vide.
+- Serveur de présentation locale ; aucun hébergement Internet ni publication GitHub revendiqué.

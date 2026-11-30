@@ -45,3 +45,8 @@ Les CHECK ont été ajoutés à la migration générée pour les valeurs de stat
 docs/schema.sql est un export de la base réellement migrée.
 Les cycles de vie de circulation sont maintenant appliqués par les services transactionnels et leurs interfaces dédiées. Voir UTILISATION.md et les tests de circulation/concurrence.
 La migration additive Version20261130210000 ajoute Penalite.justification (texte nullable, 1 000 caractères maximum). Le schéma exporté est synchronisé avec les deux migrations réellement appliquées.
+
+## Finalisation sans modification du modèle
+Statistiques, aperçus et import réutilisent les treize tables. Aucune migration supplémentaire.
+L’import ISBN crée œuvre, édition et contributions atomiquement ; aucun exemplaire inventé.
+Les index uniques ISBN, prêt actif, réservation active, transfert actif et pénalité/type restent la protection SQL complémentaire aux services.

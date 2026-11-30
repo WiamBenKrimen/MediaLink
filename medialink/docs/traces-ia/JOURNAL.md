@@ -54,3 +54,19 @@ Captures : connexions réelles des trois rôles, espaces personnels, gestion et 
 Les captures et résultats ont été examinés par l'agent ; aucune vérification personnelle de la candidate n'est inventée.
 Hors de ce périmètre : Open Library, statistiques avancées et livraison de production.
 Finition visuelle : contraste du logo EasyAdmin corrigé, tableaux de circulation défilants sur mobile ; capture après attente de la transition du menu, ouverture/fermeture du menu vérifiées. Derniers résultats conservés : 40 tests, 235 assertions. Les compteurs de la base principale ont été revérifiés sans rechargement.
+
+## 2026-11-30 — Finalisation complète et harmonisation
+Lecture du dernier prompt et des exigences officielles, examen des styles et des rendus réels. Accueil conservé, palette Inter/anthracite/orange centralisée, navbar/footer et composants partagés ; EasyAdmin harmonisé.
+Ajout des écrans dédiés de prêt et retour, informations d’abonnement/quota/échéance, motifs de refus, badges, positions FIFO et dates des transferts.
+Espace adhérent : auteurs/types, raisons réelles de refus de prolongation, abonnement actuellement valide, historique recherché, total impayé et formulaire de coordonnées limité à l’utilisateur.
+Statistiques MySQL : neuf KPI, périodes, rotation, classements et trois Chart.js locaux avec tables lisibles.
+Import Open Library : aperçu modifiable et petits lots texte/CSV, contrôle ISBN, cache et limite réseau, erreurs, doublons et transactions sans écrasement.
+Exécution finale : 54 tests, 336 assertions, base MySQL distincte ; Twig 25 fichiers et conteneur valides ; Doctrine synchronisé ; Composer audit sans avis de vulnérabilité.
+Chrome : dix-neuf pages aux cinq résolutions demandées, pas de débordement, aucune exception JavaScript ; trois graphiques initialisés. Captures inspectées notamment sur connexion, adhérent, administration, statistiques et import.
+Appel réel Open Library : ISBN 9780140328721, Fantastic Mr. Fox affiché en prévisualisation. Aucun import dans la base principale.
+Installation Docker isolée medialink-validation : volumes neufs, deux migrations depuis zéro, fixtures volontaires, trois services sains ; reconstruction sans recharge réussie, refus des fixtures sur base alimentée vérifié.
+Base principale toujours 300 œuvres / 400 éditions / 800 exemplaires / 205 utilisateurs / 500 emprunts. Aucune purge ni suppression de volume.
+PDF conceptuel d’une page proposé à validation. Guides et matrice de validation actualisés. Scan des secrets locaux dans les fichiers publiables et l’historique : aucune correspondance ; zéro référence officielle versionnée ; schéma SQL sans INSERT.
+La motivation et trois enseignements personnels restent à compléter humainement. GitHub préparé mais non publié ; serveur local de démonstration, pas d’hébergement Internet revendiqué.
+Compléments finaux : audit npm des versions livrées Bootstrap 5.3.8, Chart.js 4.5.1 et Lucide 0.468.0 : zéro vulnérabilité signalée. Reconstruction finale de livraison réussie, sans fixtures. Correction du traitement des messages de progression Docker sous Windows PowerShell lors de la redirection du journal.
+Commits réels : ea606d0 (fonctionnalités et interfaces), 99bc6fe (installation isolée). Documents et archive des traces dans le commit documentaire suivant.
