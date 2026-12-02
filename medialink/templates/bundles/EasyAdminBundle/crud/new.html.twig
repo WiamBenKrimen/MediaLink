@@ -1,0 +1,3 @@
+{% extends '@!EasyAdmin/crud/new.html.twig' %}
+{% block page_actions %}{% endblock %}
+{% block new_form %}<section class="ml-form-shell"><header><h2>Informations générales</h2><p>Les champs marqués d’un astérisque sont obligatoires.</p></header>{{ parent() }}{% include 'components/admin_form_actions.html.twig' %}</section>{% endblock %}

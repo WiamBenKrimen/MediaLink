@@ -18,7 +18,7 @@ final class DashboardController extends AbstractDashboardController
     public function index(): Response
     {
         $indicateurs=$this->stats->indicateurs();
-        return $this->render('admin/dashboard.html.twig',['indicateurs'=>$indicateurs]);
+        return $this->render('admin/dashboard.html.twig',['indicateurs'=>$indicateurs,'dashboard'=>$this->stats->tableauDeBord()]);
     }
     public function configureDashboard(): Dashboard { return Dashboard::new()->setTitle('MediaLink · Administration')->disableDarkMode(); }
     public function configureAssets(): Assets { return Assets::new()->addCssFile('styles/admin.css'); }

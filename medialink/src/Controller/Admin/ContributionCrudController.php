@@ -6,6 +6,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\{IdField,TextField,TextareaField,Boole
 final class ContributionCrudController extends CrudSecuriseController
 {
     public static function getEntityFqcn(): string { return Contribution::class; }
+    public function createEntity(string $entityFqcn):?object {$c=new Contribution();if($o=$this->relationInitiale('oeuvre',\App\Entity\Oeuvre::class))$c->setOeuvre($o);return $c->setRoleContributeur('AUTEUR');}
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id')->hideOnForm();

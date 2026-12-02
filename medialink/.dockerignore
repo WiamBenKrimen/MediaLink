@@ -4,3 +4,5 @@ var
 .env.local
 .env.*.local
 docs/traces-ia
+.env.local.php
+config/secrets/**/*.decrypt.private.php

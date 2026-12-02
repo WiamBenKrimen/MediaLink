@@ -10,6 +10,15 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_BIBLIOTHECAIRE')]
 abstract class CrudSecuriseController extends AbstractCrudController
 {
+    protected \Doctrine\ORM\EntityManagerInterface $bibliographieEm;
+    private \App\Repository\FicheBibliographiqueRepository $fiches;
+    #[\Symfony\Contracts\Service\Attribute\Required]
+    public function setBibliographie(\App\Repository\FicheBibliographiqueRepository $fiches,\Doctrine\ORM\EntityManagerInterface $em):void {$this->fiches=$fiches;$this->bibliographieEm=$em;}
+    public function configureResponseParameters(\EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore $p):\EasyCorp\Bundle\EasyAdminBundle\Config\KeyValueStore {
+        if($p->get('pageName')==='detail'&&in_array(static::getEntityFqcn(),[\App\Entity\Oeuvre::class,\App\Entity\Edition::class,\App\Entity\Exemplaire::class,\App\Entity\Contributeur::class],true))$p->set('fiche',$this->fiches->charger($p->get('entity')->getInstance()));return $p;
+    }
+    public function configureAssets(\EasyCorp\Bundle\EasyAdminBundle\Config\Assets $assets):\EasyCorp\Bundle\EasyAdminBundle\Config\Assets {return parent::configureAssets($assets)->addCssFile('styles/fiches-bibliographiques.css');}
+    protected function relationInitiale(string $key,string $class):?object {$id=$this->getContext()?->getRequest()->query->getInt($key,0)??0;return $id>0?($this->bibliographieEm->find($class,$id)??throw $this->createNotFoundException('Relation introuvable.')):null;}
     public function configureCrud(Crud $crud): Crud
     {
         $nom = $this instanceof AdherentCrudController ? 'Adhérent' : (new \ReflectionClass(static::getEntityFqcn()))->getShortName();
@@ -19,6 +28,7 @@ abstract class CrudSecuriseController extends AbstractCrudController
             'Mediatheque'=>['médiathèque','médiathèques'], 'FormuleAbonnement'=>['formule','formules'],
             'Adhérent'=>['adhérent','adhérents'], default=>['utilisateur','utilisateurs'],
         };
+        if(in_array(static::getEntityFqcn(),[\App\Entity\Oeuvre::class,\App\Entity\Edition::class,\App\Entity\Exemplaire::class,\App\Entity\Contributeur::class],true))$crud->overrideTemplate('crud/detail','admin/catalogue/detail.html.twig')->overrideTemplate('crud/new','admin/catalogue/new.html.twig');
         return $crud->setEntityLabelInSingular($singulier)->setEntityLabelInPlural($pluriel)->setPaginatorPageSize(25)->setDefaultSort(['id'=>'DESC']);
     }
     public function configureFilters(\EasyCorp\Bundle\EasyAdminBundle\Config\Filters $filters): \EasyCorp\Bundle\EasyAdminBundle\Config\Filters

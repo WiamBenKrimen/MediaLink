@@ -29,7 +29,7 @@ abstract class CompteCrudController extends CrudSecuriseController
         yield ChoiceField::new('roles','Rôles')->setChoices(['Adhérent'=>'ROLE_ADHERENT','Bibliothécaire'=>'ROLE_BIBLIOTHECAIRE','Administrateur'=>'ROLE_ADMIN'])->allowMultipleChoices();
         $contraintes = [new Assert\Length(min:12,max:4096,minMessage:'Utilisez au moins 12 caractères.')];
         if ($pageName === 'new') { $contraintes[] = new Assert\NotBlank(message: 'Le mot de passe est obligatoire.'); }
-        yield TextField::new('motDePasseClair','Nouveau mot de passe')->setFormType(PasswordType::class)->setRequired($pageName==='new')->setFormTypeOption('constraints',$contraintes)->onlyOnForms()->setHelp('Laisser vide pour conserver le mot de passe actuel.');
+        yield TextField::new('motDePasseClair','Nouveau mot de passe')->setFormType(PasswordType::class)->setRequired($pageName==='new')->setFormTypeOption('constraints',$contraintes)->onlyOnForms()->setHelp($pageName==='new'?'Obligatoire à la création, au moins 12 caractères.':'Laisser vide pour conserver le mot de passe actuel.');
     }
     protected function preparer(Utilisateur $u): void
     {

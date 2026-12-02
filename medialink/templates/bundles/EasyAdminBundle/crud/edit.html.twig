@@ -1,0 +1,3 @@
+{% extends '@!EasyAdmin/crud/edit.html.twig' %}
+{% block page_actions %}{% endblock %}
+{% block edit_form %}<section class="ml-form-shell"><header><h2>Informations générales</h2><p>Vérifiez les informations avant d’enregistrer vos modifications.</p></header>{{ parent() }}{% include 'components/admin_form_actions.html.twig' %}</section>{% endblock %}

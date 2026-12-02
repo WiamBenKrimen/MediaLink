@@ -1,8 +1,29 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
-{% block content_title %}Tableau de bord MediaLink{% endblock %}
+{% block content_title %}Tableau de bord{% endblock %}
 {% block main %}
-<div class="admin-kpis">{% for titre,nombre in indicateurs %}<article><span>{{ titre }}</span><strong>{{ nombre }}</strong></article>{% endfor %}</div>
-<h2>Circulation des documents</h2><p>Les opérations ci-dessous appliquent les règles d’abonnement, de quota, de réservation et de transfert.</p>
-<div class="admin-shortcuts">{% for type,label in {'emprunts':'Emprunts et retours','reservations':'Réservations','transferts':'Transferts','penalites':'Pénalités','abonnements':'Abonnements'} %}<a href="{{ path('gestion_' ~ type) }}">{{ label }}</a>{% endfor %}</div>
-<form method="post" action="{{ path('app_logout') }}" class="mt-4"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="btn btn-secondary">Se déconnecter</button></form>
+{% import 'components/_sidebar_icons.html.twig' as icons %}
+{% set kpis = [
+{label:'Œuvres',value:indicateurs['Œuvres'],icon:'catalogue',route:'admin_oeuvre_index'},
+{label:'Exemplaires',value:indicateurs['Exemplaires'],icon:'catalogue',route:'admin_exemplaire_index'},
+{label:'Adhérents actifs',value:indicateurs['Adhérents actifs'],icon:'adherents',route:'admin_adherent_index'},
+{label:'Emprunts en cours',value:indicateurs['Emprunts en cours'],icon:'circulation',route:'gestion_emprunts'},
+{label:'Emprunts en retard',value:indicateurs['Emprunts en retard'],icon:'circulation',route:'gestion_retours'},
+{label:'Réservations',value:dashboard.reservationsActives,icon:'catalogue',route:'gestion_reservations'},
+{label:'Transferts en cours',value:indicateurs['Transferts en cours'],icon:'circulation',route:'gestion_transferts'},
+{label:'Pénalités impayées',value:indicateurs['Pénalités non payées (MAD)'],icon:'outils',route:'gestion_penalites',money:true}
+] %}
+<div class="ml-dashboard-meta"><span>Vue actuelle du réseau · Tous les établissements</span><a href="{{ path('gestion_statistiques') }}">Consulter les statistiques par période →</a></div>
+<div class="ml-kpi-grid">{% for kpi in kpis %}<a class="ml-kpi-card" href="{{ path(kpi.route) }}"><div><span class="ml-kpi-label">{{ kpi.label }}</span><strong class="ml-kpi-value">{{ kpi.money|default(false) ? kpi.value|number_format(2,',',' ') : kpi.value|number_format(0,',',' ') }}{% if kpi.money|default(false) %}<small>MAD</small>{% endif %}</strong></div><span class="ml-kpi-icon">{{ icons.icon(kpi.icon) }}</span></a>{% endfor %}</div>
+<div class="ml-dashboard-charts">
+<section class="ml-admin-panel ml-chart-panel"><header><div><h2>Évolution des emprunts</h2><p>Les six derniers mois, mois courant inclus</p></div><span class="ml-period-label">{{ dashboard.debut|date('m/Y') }} – {{ dashboard.fin|date('m/Y') }}</span></header><div class="ml-chart-canvas"><canvas id="dashboard-emprunts" data-values="{{ dashboard.evolution|json_encode|e('html_attr') }}" role="img" aria-label="Nombre réel d’emprunts par mois"></canvas></div><details class="ml-chart-data"><summary>Consulter les données</summary><table><thead><tr><th>Mois</th><th>Emprunts</th></tr></thead><tbody>{% for mois in dashboard.evolution %}<tr><td>{{ mois.mois }}</td><td>{{ mois.nombre }}</td></tr>{% endfor %}</tbody></table></details></section>
+{% set total = dashboard.repartition|reduce((s,t) => s+t.nombre,0) %}
+<section class="ml-admin-panel ml-chart-panel"><header><div><h2>Répartition du catalogue</h2><p>{{ total }} œuvres dans le réseau</p></div></header><div class="ml-chart-canvas ml-doughnut"><canvas id="dashboard-catalogue" data-values="{{ dashboard.repartition|json_encode|e('html_attr') }}" role="img" aria-label="Répartition réelle du catalogue par type"></canvas></div><ul class="ml-chart-legend">{% for type in dashboard.repartition %}<li><span class="ml-legend-dot ml-type-{{ type.code|lower }}"></span><span>{{ type.label }}</span><strong>{{ total ? (100*type.nombre/total)|number_format(1,',',' ') : '0,0' }} %</strong></li>{% endfor %}</ul></section>
+</div>
+<div class="ml-dashboard-operations">
+{% include 'admin/_dashboard_operations.html.twig' with {type:'derniers',titre:'Derniers emprunts',route:'gestion_emprunts',lignes:dashboard.derniers} %}
+{% include 'admin/_dashboard_operations.html.twig' with {type:'retards',titre:'Retours en retard',route:'gestion_emprunts',lignes:dashboard.retards} %}
+{% include 'admin/_dashboard_operations.html.twig' with {type:'reservations',titre:'Réservations nécessitant une action',route:'gestion_reservations',lignes:dashboard.reservations} %}
+{% include 'admin/_dashboard_operations.html.twig' with {type:'transferts',titre:'Transferts en cours',route:'gestion_transferts',lignes:dashboard.transferts} %}
+</div>
 {% endblock %}
+{% block body_javascript %}{{ parent() }}<script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}" defer></script><script src="{{ asset('scripts/dashboard-admin.js') }}" defer></script>{% endblock %}

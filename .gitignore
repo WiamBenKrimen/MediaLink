@@ -5,3 +5,27 @@
 /medialink/.env.*.local
 /.idea/
 /.vscode/
+# Secrets and generated credentials, wherever local tools create them.
+**/.env.local
+**/.env.*.local
+**/.env.local.php
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+id_rsa
+id_ed25519
+# Database backups; retain the two intentional SQL source documents.
+*.sql
+*.sql.gz
+*.sql.zip
+*.dump
+*.bak
+*.backup
+!/medialink/docker/creer-base-test.sql
+!/medialink/docs/schema.sql
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
