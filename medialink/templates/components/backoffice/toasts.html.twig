@@ -1,0 +1,8 @@
+{% import 'components/backoffice/icons.html.twig' as ui %}
+<div class="ml-toast-stack" data-toast-stack aria-label="Notifications">
+{% for type,messages in app.flashes %}{% set kind = type in ['danger','error'] ? 'error' : (type in ['warning','success','info'] ? type : 'info') %}
+{% for message in messages %}{% set text = message is iterable ? message.message|default('') : message %}
+<article class="ml-toast ml-toast-{{ kind }}" data-toast data-toast-kind="{{ kind }}" role="{{ kind == 'error' ? 'alert' : 'status' }}" aria-atomic="true" tabindex="0">
+<span class="ml-toast-icon">{{ ui.icon(kind == 'success' ? 'check' : (kind in ['error','warning'] ? 'alert' : 'info')) }}</span><div class="ml-toast-copy"><strong>{{ {'success':'Opération réussie','error':'Opération impossible','warning':'À vérifier','info':'Information'}[kind] }}</strong>{% if message is iterable and message.title|default(null) %}<b>{{ message.title|trans }}</b>{% endif %}<p>{{ text|trans }}</p></div><button type="button" class="ml-icon-button" data-toast-close aria-label="Fermer la notification">{{ ui.icon('close') }}</button>{% if kind == 'success' %}<span class="ml-toast-progress" aria-hidden="true"></span>{% endif %}
+</article>{% endfor %}{% endfor %}
+</div>

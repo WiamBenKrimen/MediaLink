@@ -65,3 +65,27 @@ Conditions de prolongation centralisées dans EmpruntService pour éviter une di
 Changement de mot de passe via UserPassword, confirmation, CSRF, hachage et limite cinq tentatives / quinze minutes ; identifiant de session renouvelé.
 Email modifié par le personnel ; seuls nom, prénom et téléphone sont éditables via le profil.
 Aucun changement de modèle. L’historique affiche le site actuel de l’exemplaire, car aucun site de prêt historique distinct n’est stocké.
+
+## 2026-12-02 — Vérification des cinq réponses obligatoires avant publication
+
+Les cinq réponses de la section Questions officielles ont été relues et confrontées à l’implémentation. Elles sont complètes ; aucune réponse personnelle n’a été inventée ou remplacée.
+
+| Question | Décision confirmée | Preuve dans la version publiée |
+|---|---|---|
+| 1. Deux éditions d’un même roman | Une seule œuvre, plusieurs éditions et des exemplaires physiques distincts | Relations ManyToOne de Edition vers Oeuvre et de Exemplaire vers Edition ; fiches et tests bibliographiques |
+| 2. Réservation intersite | Autorisée ; choix du site de retrait et création d’un transfert lorsque la copie est ailleurs | ReservationService::reserver/attribuer, TransfertService et testReservationIntersiteDelaiCommenceAReception |
+| 3. Début et durée de mise à disposition | 48 heures réelles à compter de la réception effective au site de retrait ; pas pendant le transport | TransfertService::recevoir, date_disponibilite, DateInterval PT48H et tests de réception/expiration/changement d’heure |
+| 4. Rôle de Contribution | Relation œuvre–contributeur avec édition optionnelle ; portée Œuvre entière si l’édition est absente | Entité Contribution, formulaire et fiches catalogue ; aucune édition fictive pour une contribution générale |
+| 5. Import Open Library | Recherche explicite, aperçu modifiable puis confirmation ; ISBN normalisé, doublons refusés, aucun écrasement | ImportController, OpenLibraryService, ImportCatalogueService et tests API/import/CSV/doublons |
+
+### Collections des deux sites
+
+Les boutons de l’accueil transmettent site au catalogue. Doctrine DBAL/MySQL exclut toute œuvre sans exemplaire dans le site choisi. La disponibilité compte uniquement les exemplaires locaux DISPONIBLE et BON ; le calcul global antérieur est corrigé. Les compteurs des médiathèques utilisent COUNT(DISTINCT o.id), sans dédoublement par édition ou exemplaire.
+
+Recherche, filtres, tri, vues, pagination et réinitialisation conservent le site. Après réception d’un transfert, mediatheque_id et statut sont relus à la requête suivante ; aucun compteur statique ni nouvelle table n’est utilisé. Voir [l’audit détaillé](COLLECTIONS_PAR_MEDIATHEQUE.md).
+
+### Périmètre de cette publication
+
+Publication de la version existante, explicitement demandée après clarification. **Aucune Live Search n’est développée dans cette livraison** ; les recherches conservent leur soumission explicite. Aucun service métier, schéma ou jeu de données n’est modifié pour préparer GitHub.
+
+Derniers résultats : **91 tests, 3 478 assertions et 17 contrôles Chrome réussis** pour les collections publiques. Les contrôles antérieurs de modernisation restent datés dans leurs rapports. Les tests métier utilisent la base dédiée ; les 13 tables de présentation sont inchangées. Les trois comptes de démonstration sont actifs, portent le rôle attendu et acceptent leur mot de passe local initial, vérifié sans le publier.

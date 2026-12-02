@@ -4,7 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Utilisateur;
 use Doctrine\ORM\EntityManagerInterface;
-use EasyCorp\Bundle\EasyAdminBundle\Field\{IdField,TextField,EmailField,TelephoneField,BooleanField,ChoiceField};
+use EasyCorp\Bundle\EasyAdminBundle\Field\{IdField,TextField,EmailField,TelephoneField,BooleanField,ChoiceField,FormField};
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -22,9 +22,11 @@ abstract class CompteCrudController extends CrudSecuriseController
     }
     public function configureFields(string $pageName): iterable
     {
-        yield IdField::new('id')->hideOnForm();
+        yield IdField::new('id')->onlyOnDetail();
+        yield FormField::addFieldset('Identité et coordonnées');
         yield TextField::new('nom','Nom'); yield TextField::new('prenom','Prénom');
         yield EmailField::new('email','Email'); yield TelephoneField::new('telephone','Téléphone');
+        yield FormField::addFieldset('Accès et sécurité');
         yield BooleanField::new('actif','Compte actif')->renderAsSwitch(false);
         yield ChoiceField::new('roles','Rôles')->setChoices(['Adhérent'=>'ROLE_ADHERENT','Bibliothécaire'=>'ROLE_BIBLIOTHECAIRE','Administrateur'=>'ROLE_ADMIN'])->allowMultipleChoices();
         $contraintes = [new Assert\Length(min:12,max:4096,minMessage:'Utilisez au moins 12 caractères.')];

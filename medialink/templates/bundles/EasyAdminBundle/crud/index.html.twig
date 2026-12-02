@@ -1,2 +1,10 @@
 {% extends '@!EasyAdmin/crud/index.html.twig' %}
 {% block page_actions %}{{ block('global_actions') }}{{ block('batch_actions') }}{% endblock %}
+{% block filters %}<div class="datagrid-filters">{{ parent() }}</div>{% endblock %}
+{% block table_body_row %}
+{% if entity.isAccessible %}<tr data-id="{{ entity.primaryKeyValueAsString }}" {% if entity.defaultActionUrl %}data-default-action-url="{{ entity.defaultActionUrl }}" tabindex="0"{% endif %}>
+{% if has_batch_actions %}<td class="batch-actions-selector"><div class="form-check"><input type="checkbox" class="form-check-input form-batch-checkbox" id="form-batch-checkbox-{{ loop.index0 }}" value="{{ entity.primaryKeyValue }}"></div></td>{% endif %}
+{% for field in entity.fields %}<td data-column="{{ field.property }}" data-label="{{ field.label|trans|striptags }}" class="text-{{ field.textAlign }} {{ field.cssClass }}" {% for name,value in field.htmlAttributes %}{{ name }}="{{ value }}"{% endfor %}><div class="ml-native-cell" data-auto-tooltip>{{ include(field.templatePath,{field:field,entity:entity},with_context:false) }}</div></td>{% endfor %}
+{{ block('entity_actions') }}</tr>{% endif %}
+{% endblock %}
+{% block table_body_empty %}<tr><td colspan="99">{% include 'components/empty_state.html.twig' with {titre:'Aucun résultat',message:'Modifiez votre recherche ou réinitialisez les filtres.'} %}<a class="btn btn-secondary" href="{{ ea_url().unset('filters').unset('query').set('page',1) }}">Réinitialiser la recherche</a></td></tr>{% endblock %}

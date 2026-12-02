@@ -1,3 +1,16 @@
+# Validation courante — 2 décembre 2026
+
+- **91 tests, 3 478 assertions réussies** ; suite complète sur MySQL de test distinct, sans rechargement des fixtures.
+- **17 contrôles Chrome réussis** pour l’accueil et le catalogue par médiathèque, dont recherche, filtres combinés, tri, pagination et conservation du site.
+- **600 présences et disponibilités locales** auditées sur les collections réelles ; 300 œuvres distinctes au Centre et 300 au Nord. Les deux sites possèdent actuellement les mêmes œuvres ; les cas exclusifs et transferts ont été testés dans des transactions annulées de la base de test.
+- Après réception effective d’un transfert, la disponibilité et les compteurs reflètent la nouvelle localisation au prochain affichage. [Détails et résultats](COLLECTIONS_PAR_MEDIATHEQUE.md).
+- **52 templates Twig valides**, conteneur Symfony valide, mapping Doctrine et schéma synchronisés ; deux configurations Compose et syntaxe du script PowerShell d’installation vérifiées.
+- Trois comptes de démonstration contrôlés en lecture seule : actifs, rôle attendu, mot de passe local valide ; aucune valeur secrète publiée.
+- Les cinq réponses obligatoires ont été vérifiées dans [DECISIONS.md](DECISIONS.md). Les réserves de sécurité et la procédure GitHub sont dans [PUBLICATION_GITHUB.md](PUBLICATION_GITHUB.md).
+- Aucun développement Live Search, aucune réinitialisation de MySQL ni suppression de volume pour cette publication. L’installation neuve n’a pas été rejouée à cette étape ; les contrôles de livraison précédents sont conservés ci-dessous avec leur date.
+
+## Historique des validations antérieures
+
 > Actualisation du 1er décembre 2026 : espace adhérent finalisé, **62 tests et 447 assertions réussis** sur base distincte. Voir [ESPACE_ADHERENT.md](ESPACE_ADHERENT.md) pour les huit nouveaux parcours et les trente contrôles de rendu. Le bilan ci-dessous conserve la validation initiale du 30 novembre.
 # Validation finale — 30 novembre 2026
 État vérifié sur Windows/Docker Desktop. Ce rapport distingue les résultats exécutés de la validation personnelle et du déploiement public.

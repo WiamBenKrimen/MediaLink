@@ -31,7 +31,7 @@ services:
       database:
         condition: service_healthy
     entrypoint: ["sh", "docker/demarrer.sh"]
-    command: ["php", "-S", "0.0.0.0:8000", "-t", "public"]
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public", "docker/router.php"]
     healthcheck:
       test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/connexion')===false?1:0);"]
       interval: 5s

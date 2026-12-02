@@ -1,5 +1,6 @@
 {% extends 'base.html.twig' %}
-{% block stylesheets %}<script src="{{ asset('scripts/sidebar-admin.js') }}" defer></script><script src="{{ asset('scripts/admin-ui.js') }}" defer></script><link rel="stylesheet" href="{{ asset('styles/admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/sidebar-admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/admin-interface.css') }}">{% endblock %}
+{% block stylesheets %}<script src="{{ asset('scripts/sidebar-admin.js') }}" defer></script><script src="{{ asset('scripts/admin-ui.js') }}" defer></script><script src="{{ asset('scripts/backoffice.js') }}" defer></script><link rel="stylesheet" href="{{ asset('styles/admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/sidebar-admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/admin-interface.css') }}"><link rel="stylesheet" href="{{ asset('styles/backoffice.css') }}">{% endblock %}
+{% block flash_messages %}{% include 'components/backoffice/toasts.html.twig' %}{% endblock %}
 {% block body_class %}ml-backoffice{% endblock %}
 {% block body %}
 <div class="workspace">

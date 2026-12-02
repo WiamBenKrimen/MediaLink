@@ -80,3 +80,11 @@ Installation propre exécutée sur de nouveaux volumes Docker sur cette machine,
 node scripts/verifier-adherent.mjs vérifie les six onglets aux cinq résolutions, la grille 3/2/1 et la déconnexion, avec le même Chrome de développement sur 9223.
 Les captures ne modifient ni les prêts ni les coordonnées du compte de démonstration.
 Les scénarios métier et mots de passe sont testés uniquement sur mediatheque_db_test.
+
+## Vérification avant publication du 2 décembre 2026
+
+Les deux configurations Compose et la syntaxe PowerShell du lanceur sont valides ; les quatre migrations sont présentes, le schéma courant est synchronisé et les ressources Twig/services sont valides. Le lanceur autonome n’a pas été réexécuté à cette étape : aucune base existante ni aucun volume n’a été réinitialisé. Le garde des fixtures a été relu ; il refuse une base contenant des utilisateurs ou des œuvres.
+
+Les comptes admin@medialink.test, bibliothecaire@medialink.test et adherent@medialink.test ont été contrôlés en lecture seule sur l’installation existante : actif, rôle attendu et correspondance du mot de passe configuré avec le hachage. Les mots de passe restent dans le fichier local propre à chaque installation. Une base sans fixtures ne contient pas ces comptes.
+
+Résultats actuels : **91 tests, 3 478 assertions et 17 contrôles Chrome réussis** pour les collections publiques. Les preuves détaillées sont dans [docs/COLLECTIONS_PAR_MEDIATHEQUE.md](docs/COLLECTIONS_PAR_MEDIATHEQUE.md). Les images téléversées sont conservées dans /app/var/covers du volume app_var : sauvegarder ces fichiers en plus de MySQL, comme expliqué dans le README.

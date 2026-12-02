@@ -1,0 +1,13 @@
+{% macro icon(name) %}{% set paths = {
+'eye':'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+'edit':'m16 3 5 5 M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14z',
+'archive':'M3 3h18v5H3z M5 8v13h14V8 M10 12h4',
+'more':'M5 12h.01 M12 12h.01 M19 12h.01',
+'close':'m6 6 12 12 M6 18 18 6',
+'check':'m5 12 4 4L19 6',
+'alert':'M12 8v5 M12 17h.01 M10 3 2 18h20L14 3z',
+'info':'M12 11v6 M12 7h.01 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
+'return':'m9 4-6 6 6 6 M3 10h12a6 6 0 0 1 0 12',
+'plus':'M12 5v14 M5 12h14',
+'search':'M21 21l-5-5 M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0'
+} %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{ name == 'more' ? 3 : 1.7 }}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="{{ paths[name]|default(paths.info) }}"/></svg>{% endmacro %}

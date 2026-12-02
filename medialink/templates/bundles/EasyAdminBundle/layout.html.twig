@@ -24,5 +24,5 @@
 <p class="ml-page-description">{{ description }}</p>
 {% if ea.crud and ea.crud.currentAction == 'index' %}<div class="ml-admin-toolbar">{{ block('search_wrapper') }}{% if filters is defined and filters|length %}<div class="ml-toolbar-actions">{{ block('filters') }}{{ block('sort_actions') }}</div>{% endif %}</div>{% endif %}
 {% endblock %}
-{% block body_javascript %}{{ parent() }}<button type="button" class="ml-sidebar-backdrop" data-sidebar-backdrop aria-label="Fermer la navigation" tabindex="-1" hidden></button><script src="{{ asset('scripts/sidebar-admin.js') }}" defer></script><script src="{{ asset('scripts/admin-ui.js') }}" defer></script>{% endblock %}
-{% block configured_stylesheets %}{{ parent() }}<link rel="stylesheet" href="{{ asset('styles/sidebar-admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/admin-interface.css') }}">{% endblock %}
+{% block body_javascript %}{{ parent() }}<button type="button" class="ml-sidebar-backdrop" data-sidebar-backdrop aria-label="Fermer la navigation" tabindex="-1" hidden></button><script src="{{ asset('scripts/sidebar-admin.js') }}" defer></script><script src="{{ asset('scripts/admin-ui.js') }}" defer></script><script src="{{ asset('scripts/backoffice.js') }}" defer></script>{% endblock %}
+{% block configured_stylesheets %}{{ parent() }}<link rel="stylesheet" href="{{ asset('styles/sidebar-admin.css') }}"><link rel="stylesheet" href="{{ asset('styles/admin-interface.css') }}"><link rel="stylesheet" href="{{ asset('styles/backoffice.css') }}">{% endblock %}

@@ -30,6 +30,10 @@ final class CatalogueRepository
                 $parametres[$cle] = $f[$cle];
             }
         }
+        // A copy can be lent only when it is both available and in good condition.
+        if ($f['statut'] === 'DISPONIBLE') {
+            $sousConditions[] = "x.etat_physique='BON'";
+        }
         if (count($sousConditions) > 1) {
             $conditions[] = 'EXISTS (SELECT 1 FROM edition e JOIN exemplaire x ON x.edition_id=e.id WHERE '.implode(' AND ', $sousConditions).')';
         }
@@ -38,13 +42,15 @@ final class CatalogueRepository
         $pages = max(1, (int) ceil($total / $f['taille']));
         $page = min($pages, $f['page']);
         $tris = ['recent'=>'acquisition DESC, o.id DESC','titre'=>'o.titre ASC','titre_desc'=>'o.titre DESC','annee'=>'annee DESC, o.id DESC','populaire'=>'popularite DESC, o.id DESC'];
+        // Reuse the bound site parameter for the local availability projection.
+        $siteDisponibilite = $f['site'] > 0 ? ' AND x.mediatheque_id=:site' : '';
         $sql = "SELECT o.*,
             (SELECT MAX(x.date_acquisition) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id) acquisition,
             ref.url_couverture couverture,
             ref.annee_publication annee,
             ref.editeur editeur,
             (SELECT GROUP_CONCAT(DISTINCT a.nom ORDER BY a.nom SEPARATOR ', ') FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=o.id AND c.role_contributeur IN ('AUTEUR','REALISATEUR','SCENARISTE','DESSINATEUR')) auteurs,
-            (SELECT COUNT(*) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id AND x.statut='DISPONIBLE' AND x.etat_physique='BON') disponibles,
+            (SELECT COUNT(*) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id AND x.statut='DISPONIBLE' AND x.etat_physique='BON'{$siteDisponibilite}) disponibles,
             (SELECT COUNT(*) FROM emprunt p JOIN exemplaire x ON x.id=p.exemplaire_id JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id) popularite
             FROM oeuvre o LEFT JOIN edition ref ON ref.id=(SELECT er.id FROM edition er WHERE er.oeuvre_id=o.id ORDER BY er.id LIMIT 1) WHERE ".$where.' ORDER BY '.$tris[$f['tri']].' LIMIT '.$f['taille'].' OFFSET '.(($page-1)*$f['taille']);
         return ['documents'=>$this->connexion->fetchAllAssociative($sql,$parametres),'total'=>$total,'page'=>$page,'pages'=>$pages];

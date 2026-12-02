@@ -8,6 +8,7 @@ final class OeuvreCrudController extends CrudSecuriseController
     public static function getEntityFqcn(): string { return Oeuvre::class; }
     public function configureFields(string $pageName): iterable
     {
+        yield \EasyCorp\Bundle\EasyAdminBundle\Field\FormField::addFieldset('Identité de l’œuvre')->onlyOnForms();
         yield IdField::new('id')->hideOnForm();
         yield TextField::new('titre','Titre');
         yield TextareaField::new('description','Description')->hideOnIndex();

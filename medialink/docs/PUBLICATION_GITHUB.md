@@ -1,103 +1,119 @@
-# Préparation de publication GitHub — 2 décembre 2026
+# Publication GitHub — contrôle de la version actuelle
 
-Destination : **https://github.com/WiamBenKrimen/MediaLink.git**. Branche : **main**.
+Vérification du 2 décembre 2026. Dépôt : https://github.com/WiamBenKrimen/MediaLink.git ; branche main.
 
-## État et périmètre
+## Périmètre autorisé
 
-Les 21 commits existants, jusqu’à 9a612f6, sont conservés. Le commit final regroupe le README complet, les améliorations de présentation et de fiches déjà présentes dans l’espace de travail, leurs tests, et les protections de publication. Aucune fonctionnalité nouvelle n’a été ajoutée pour cette préparation. Aucun volume, fichier de données ou historique Git n’a été supprimé ; MySQL de présentation n’a pas été réinitialisé. Les tests utilisent leur base distincte, sans recharger les fixtures.
+L’utilisatrice a confirmé de publier la version actuelle, **sans développer la Live Search**. La publication regroupe les changements déjà réalisés : fiches catalogue, couvertures persistantes, modernisation du back-office et correction des collections/disponibilités par médiathèque. Cette préparation actualise les documents et les vérifie ; elle n’ajoute aucune fonctionnalité.
 
-Le distant origin est configuré avec l’URL ci-dessus. La lecture distante n’a annoncé aucune référence : le dépôt GitHub est vide lors de la vérification. Aucune commande git push, aucun envoi de commit et aucune réécriture d’historique n’ont été exécutés.
+Les **22 commits locaux existants sont conservés**. Le distant a été lu avant publication : main et HEAD annoncent 4d9de75dc482b6879d6ea427e753a7cb31535894, identique au HEAD local initial. Le commit final peut donc être ajouté et poussé normalement, sans force-push ni réécriture. La confirmation définitive du push et de l’égalité des identifiants local/distant est donnée dans le compte rendu d’exécution, après ces commandes.
 
-## Résultats de l’audit des secrets
+## Cinq réponses obligatoires, installation et comptes
 
-- **Gitleaks 8.30.1**, téléchargé depuis les releases officielles ; archive Windows vérifiée avec le fichier de sommes SHA-256 officiel.
-- Analyse de tous les commits avec --log-opts=--all, masquage des valeurs, profondeur ZIP 4 et décodage 3.
-- Analyse séparée d’une copie des seuls fichiers destinés à la publication, incluant les modifications et nouveaux fichiers non ignorés : **aucune détection** avant ajout de ce compte rendu ; analyse finale à refaire sur l’index préparé.
-- Contrôle complémentaire de **375 blobs Git**, y compris objets non référencés localement, et du contenu ZIP/PDF : aucune correspondance avec les secrets APP_SECRET, MYSQL_PASSWORD, MYSQL_ROOT_PASSWORD et DEMO_PASSWORD des deux fichiers locaux contrôlés ; aucun token courant ni clé privée détecté par les motifs complémentaires.
-- Aucun .env.local, .env.*.local ou fichier de clé privée retrouvé parmi les chemins de l’historique analysé.
-- Les rapports détaillés masqués et outils sont dans medialink/var/publication/, exclus du dépôt.
+DECISIONS.md contient les cinq réponses : œuvre commune aux éditions, réservation intersite, délai de 48 heures à la réception, portée des contributions et import Open Library explicite sans écrasement. Chacune a été confrontée aux entités, services et tests ; une matrice de preuves est ajoutée à ce document.
 
-### Réserve explicite : ancien secret de développement dans l’historique
+README.md et INSTALL.md expliquent le clone et le démarrage Docker autonome, le projet isolé, la génération locale des secrets et le chargement volontaire uniquement sur base vide. Le lanceur PowerShell et les deux configurations Compose sont syntaxiquement valides. Les quatre migrations sont présentes ; le schéma courant est synchronisé. Aucune installation neuve, migration ou fixture n’est lancée pour cette préparation.
 
-L’analyse historique brute retourne **une détection**, dans **medialink/.env.dev, ligne 3, commit 07c188c16f3a**. Il s’agit du APP_SECRET de développement généré avec le squelette initial, pas d’un token GitHub ou d’une clé de fournisseur API.
+Les trois comptes fictifs admin@medialink.test, bibliothecaire@medialink.test et adherent@medialink.test sont actifs, ont le rôle attendu et acceptent le DEMO_PASSWORD local actuel, contrôlé par comparaison avec les hachages. Ni le mot de passe ni les hachages ne sont enregistrés dans le rapport. Les installations neuves ont leurs propres secrets ; une base sans fixtures n’a pas ces comptes.
 
-Cette valeur ne correspond à aucun des secrets des deux configurations locales contrôlées et **n’est pas utilisée par le conteneur applicatif actuel**. Les configurations Docker exigent un APP_SECRET fourni par l’environnement local. La valeur de repli a été retirée du fichier courant ; elle ne doit jamais être réutilisée pour un déploiement.
+## Résultats des vérifications
 
-**Elle reste visible dans l’ancien commit, parce que l’historique est conservé.** Aucune allowlist n’a été ajoutée pour masquer cette alerte. Il serait donc inexact d’annoncer un historique Gitleaks sans détection. L’audit ne détecte aucun secret privé opérationnel connu dans les fichiers publiables ; la réserve historique doit rester explicitement connue avant toute publication. Une éventuelle exigence de suppression physique dans les anciens commits demanderait une décision distincte et une réécriture des identifiants de commits, non effectuée ici.
+- **91 tests, 3 478 assertions réussies** dans la base MySQL distincte de test.
+- **17 contrôles Chrome réussis** sur les collections publiques : boutons Centre/Nord, filtres, recherche, tri, pagination et conservation du site.
+- **600 présences/disponibilités locales vérifiées**, sans doublon. La Boîte à merveilles affiche 2 disponibles au Centre et 1 au Nord, au lieu du calcul réseau de 3 partout.
+- Les transferts de contrôle actualisent les disponibilités et compteurs à la réception, y compris le dernier exemplaire quittant un site. Cas exclusifs exercés uniquement dans des transactions annulées de la base de test.
+- **13 tables de présentation inchangées**, comparées par empreintes SHA-256. Aucun reset MySQL, aucune purge et aucun volume supprimé.
+- **52 templates Twig valides**, conteneur valide, schéma et mappings Doctrine synchronisés, configurations Compose et syntaxe PowerShell valides.
+- README et documentation technique actualisés, liens locaux contrôlés, git diff --check et git fsck sans erreur de corruption.
 
-Les valeurs d’exemple et le secret fixe de l’environnement de test sont des données publiques de configuration, distinctes des secrets d’installation. Les fichiers .env.local et .env.livraison.local ainsi que le mot de passe communiqué dans la conversation ne sont pas ajoutés au dépôt.
+Les journaux et captures détaillés restent hors Git dans var/collections/, var/modernisation/ et var/publication-final/.
 
-## README, exclusions et fichiers de livraison
+## Audit des secrets : résultat et réserve historique
 
-Le README explique installation, comptes, consultation de MySQL, modèle, parcours métier, imports, sauvegardes, tests et limites. Il contient la destination GitHub et une procédure de clone suivie de l’installation autonome. Les secrets sont générés sur chaque nouvelle installation, jamais distribués dans le README.
+Gitleaks **8.30.1**, dont l’archive officielle avait été vérifiée par SHA-256, a été réutilisé. L’analyse des fichiers publiables avec décodage et archives est sans détection. Un contrôle complémentaire a examiné **451 blobs Git**, 3 archives ZIP et 2 PDF, y compris objets stockés non référencés : aucune correspondance avec les secrets configurés des deux fichiers locaux, aucun token courant ni clé privée détecté. Aucun chemin de secret local retrouvé dans l’historique.
 
-Le .gitignore exclut fichiers locaux de secrets, clés privées, sauvegardes SQL et archives de sauvegarde, caches, logs, vendor, node_modules, références officielles et rapports de contrôle. Les deux SQL intentionnels restent inclus : docker/creer-base-test.sql et docs/schema.sql ; ce dernier décrit le schéma sans INSERT de données. Le .dockerignore exclut aussi la configuration compilée locale et les clés privées de déchiffrement Symfony.
+**L’historique brut conserve une détection connue : medialink/.env.dev, ligne 3, commit 07c188c16f3a.** C’est un ancien APP_SECRET de développement du squelette initial, retiré du fichier actuel. Sa valeur ne correspond pas aux secrets locaux contrôlés et une vérification du conteneur confirme qu’elle n’est pas utilisée actuellement. Ce n’est pas un token GitHub ou une clé API de fournisseur. La valeur ne doit jamais être réutilisée.
 
-Fichiers vérifiés : Dockerfile, compose.yaml, compose.livraison.yaml, compose.override.yaml, lancer-livraison.ps1, scripts de démarrage/expiration et quatre migrations Doctrine. Les scripts shell restent en LF. Les fichiers composer.json et composer.lock, sources, templates, ressources bibliographiques, tests, licences et crédits sont présents. Aucun fichier à publier n’atteint la limite de 100 Mio.
+L’historique est conservé : l’ancien commit restera donc visible sur GitHub. Aucune allowlist n’a été ajoutée pour masquer l’alerte, aucun historique déclaré à tort « sans détection ». Supprimer physiquement cette valeur de l’ancien commit demanderait une réécriture distincte, non réalisée.
 
-Les images de couverture externes ne sont pas copiées dans le dépôt. Les photographies de présentation et la police conservent leurs références et licences. Les ZIP et PDF des livrables ont été inclus dans le contrôle complémentaire.
+Les fichiers .env.local, .env.livraison.local, la configuration compilée locale, clés privées, caches, logs, dépendances et sauvegardes MySQL sont ignorés. Les seuls SQL sources conservés sont docker/creer-base-test.sql et docs/schema.sql. L’index final est contrôlé à nouveau avant commit.
 
-## Validation
+## Publication et vérification
 
-- Deux configurations Compose validées avec config --quiet, sans démarrer ni recréer une base.
-- Mappings Doctrine et schéma synchronisés.
-- **41 templates Twig valides** et conteneur Symfony valide.
-- Suite PHPUnit rejouée : **74 tests, 3 108 assertions réussies** ; résultat enregistré localement dans medialink/var/catalogue/phpunit-full.log.
-- Liens locaux et sections du README vérifiés ; aucun mot de passe local inclus.
-- git diff --check sans erreur ; git fsck sans corruption. Les objets non référencés signalés par fsck restent locaux et ne font pas partie des commits à pousser ; aucun nettoyage destructif n’a été lancé.
+Après les vérifications, les commandes autorisées sont un commit sur main puis git push -u origin main. Aucune suppression distante et aucun push forcé. Une dernière lecture git ls-remote origin refs/heads/main compare son SHA avec git rev-parse HEAD ; le dépôt de travail doit être propre. Le numéro du commit final est communiqué après réussite, sans l’inscrire récursivement dans ce même commit.
 
-## Fichiers prévus dans le commit final
+Publier le code ne déploie pas de serveur Internet et ne transfère pas les données MySQL ou les secrets de l’installation locale.
 
-Cette liste contient les fichiers nouveaux ou modifiés par rapport à 9a612f6 ; les autres fichiers déjà suivis restent naturellement dans le dépôt.
+## Fichiers du commit de publication
 
-- .gitignore
+Liste des fichiers nouveaux ou modifiés par rapport à 4d9de75, contrôlée sur l’index préparé :
+
 - README.md
-- medialink/.dockerignore
-- medialink/.env.dev
+- medialink/Dockerfile
+- medialink/INSTALL.md
+- medialink/compose.livraison.yaml
+- medialink/compose.yaml
+- medialink/docker/php-upload.ini
+- medialink/docker/router.php
+- medialink/docs/COLLECTIONS_PAR_MEDIATHEQUE.md
+- medialink/docs/DECISIONS.md
+- medialink/docs/MODERNISATION_UI_UX.md
 - medialink/docs/PUBLICATION_GITHUB.md
-- medialink/public/scripts/admin-ui.js
-- medialink/public/scripts/dashboard-admin.js
-- medialink/public/styles/admin-interface.css
-- medialink/public/styles/fiches-bibliographiques.css
-- medialink/scripts/verifier-fiches-bibliographiques.mjs
+- medialink/docs/REFONTE_CATALOGUE_FINALE.md
+- medialink/docs/VALIDATION.md
+- medialink/public/app.js
+- medialink/public/scripts/backoffice.js
+- medialink/public/scripts/catalogue-admin.js
+- medialink/public/styles/backoffice.css
+- medialink/public/styles/catalogue-admin.css
+- medialink/scripts/auditer-collections.php
+- medialink/scripts/verifier-catalogue-final.mjs
+- medialink/scripts/verifier-catalogue-upload.mjs
+- medialink/scripts/verifier-collections-publiques.mjs
+- medialink/scripts/verifier-interactions-backoffice.mjs
+- medialink/scripts/verifier-modernisation.mjs
+- medialink/src/Controller/Admin/CatalogueArchiveController.php
+- medialink/src/Controller/Admin/CatalogueCoverLookupController.php
 - medialink/src/Controller/Admin/CompteCrudController.php
+- medialink/src/Controller/Admin/ContributeurCrudController.php
 - medialink/src/Controller/Admin/ContributionCrudController.php
 - medialink/src/Controller/Admin/CrudSecuriseController.php
-- medialink/src/Controller/Admin/DashboardController.php
 - medialink/src/Controller/Admin/EditionCrudController.php
 - medialink/src/Controller/Admin/ExemplaireCrudController.php
+- medialink/src/Controller/Admin/FormuleAbonnementCrudController.php
+- medialink/src/Controller/Admin/MediathequeCrudController.php
+- medialink/src/Controller/Admin/OeuvreCrudController.php
+- medialink/src/Controller/CatalogueCoverController.php
+- medialink/src/Entity/Edition.php
+- medialink/src/Filter/CatalogueRelationFilter.php
+- medialink/src/Repository/CatalogueAdminRepository.php
+- medialink/src/Repository/CatalogueRepository.php
 - medialink/src/Repository/FicheBibliographiqueRepository.php
-- medialink/src/Repository/StatistiqueRepository.php
-- medialink/templates/admin/_dashboard_operations.html.twig
+- medialink/src/Service/CoverStorage.php
+- medialink/src/Service/EditionCoverForm.php
+- medialink/templates/admin/catalogue/_archive.html.twig
+- medialink/templates/admin/catalogue/_cover.html.twig
 - medialink/templates/admin/catalogue/detail.html.twig
+- medialink/templates/admin/catalogue/edit.html.twig
+- medialink/templates/admin/catalogue/index.html.twig
 - medialink/templates/admin/catalogue/new.html.twig
-- medialink/templates/admin/dashboard.html.twig
-- medialink/templates/bundles/EasyAdminBundle/crud/edit.html.twig
+- medialink/templates/base.html.twig
 - medialink/templates/bundles/EasyAdminBundle/crud/index.html.twig
-- medialink/templates/bundles/EasyAdminBundle/crud/new.html.twig
+- medialink/templates/bundles/EasyAdminBundle/flash_messages.html.twig
 - medialink/templates/bundles/EasyAdminBundle/layout.html.twig
-- medialink/templates/components/admin_form_actions.html.twig
+- medialink/templates/catalogue/detail.html.twig
+- medialink/templates/catalogue/index.html.twig
 - medialink/templates/components/admin_topbar.html.twig
-- medialink/templates/gestion/import.html.twig
+- medialink/templates/components/backoffice/icons.html.twig
+- medialink/templates/components/backoffice/native_action.html.twig
+- medialink/templates/components/backoffice/operation_dialog.html.twig
+- medialink/templates/components/backoffice/row_actions.html.twig
+- medialink/templates/components/backoffice/text.html.twig
+- medialink/templates/components/backoffice/toasts.html.twig
 - medialink/templates/gestion/index.html.twig
 - medialink/templates/layouts/gestion.html.twig
-- medialink/tests/Functional/FichesBibliographiquesTest.php
-- medialink/tests/Functional/PresentationAdminTest.php
-
-## Publication : arrêt avant push
-
-Vérifier le dernier commit et le distant :
-
-~~~powershell
-git status
-git log -1 --oneline
-git remote -v
-~~~
-
-La commande suivante est uniquement indiquée pour la prochaine étape ; **elle n’a pas été exécutée** :
-
-~~~powershell
-git push -u origin main
-~~~
-
-Les fichiers courants et le distant sont prêts techniquement. Le résultat de sécurité comprend la réserve historique ci-dessus : aucune autorisation de push n’est déduite de la préparation. Le push reste en attente d’une instruction explicite après présentation de ce bilan.
+- medialink/tests/Functional/CatalogueFinalTest.php
+- medialink/tests/Functional/CollectionsPubliquesTest.php
+- medialink/tests/Functional/ModernisationBackofficeTest.php
+- medialink/tests/Integration/CollectionsMediathequeTest.php
+- medialink/tests/Unit/CoverStorageTest.php

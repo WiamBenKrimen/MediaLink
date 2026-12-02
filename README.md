@@ -1,4 +1,4 @@
-﻿# MediaLink — gestion d’un réseau de médiathèques
+# MediaLink — gestion d’un réseau de médiathèques
 
 Application du **sujet 4 du PFE Challenge EMC 2026**, destinée à un réseau de deux médiathèques. MediaLink gère le catalogue, les éditions, les exemplaires, les adhérents, les abonnements, les prêts, les réservations, les transferts et les pénalités.
 
@@ -25,7 +25,7 @@ Le projet Symfony est dans **`medialink/`**. Ce guide décrit la version présen
 
 Destination publique : [WiamBenKrimen/MediaLink](https://github.com/WiamBenKrimen/MediaLink).
 
-Après publication des commits, une nouvelle copie peut être installée ainsi :
+Pour installer une copie du dépôt :
 
 ~~~powershell
 git clone https://github.com/WiamBenKrimen/MediaLink.git
@@ -33,7 +33,7 @@ cd MediaLink/medialink
 .\lancer-livraison.ps1 -Demonstration
 ~~~
 
-Les fichiers de secrets et les bases MySQL ne sont pas livrés. Le script génère des secrets locaux pour la nouvelle installation. La configuration du distant ne publie aucun fichier : le push reste une opération distincte, à valider explicitement.
+Les fichiers de secrets et les bases MySQL ne sont pas livrés. Le script génère des secrets locaux pour la nouvelle installation. La publication GitHub ne déploie pas de serveur et ne transfère ni la base de données locale ni les secrets.
 
 [Contrôles de publication et réserve historique](medialink/docs/PUBLICATION_GITHUB.md).
 
@@ -177,7 +177,7 @@ Les entités Doctrine et les requêtes DBAL lisent et modifient MySQL. Les table
 - Un prêt ou une réservation actualise les enregistrements et disponibilités après les contrôles métier.
 - Les dernières acquisitions de l’accueil utilisent les dates d’acquisition enregistrées.
 - Les documents populaires sont classés depuis les emprunts enregistrés.
-- Les URL et provenances des couvertures sont enregistrées dans les éditions ; les fichiers restent sur les hébergeurs autorisés.
+- Les URL et provenances des couvertures sont enregistrées dans les éditions. Les fichiers externes restent sur leurs hébergeurs ; les couvertures téléversées sont conservées dans le volume applicatif persistant.
 
 ### État constaté après l’import authentique
 
@@ -254,6 +254,34 @@ L’import ISBN peut préparer les références bibliographiques avant la créat
 Une édition existante ne change pas librement d’œuvre. Un exemplaire ne change pas librement d’édition ou de localisation ; les déplacements passent par les transferts. Les statuts de circulation sont gérés par les opérations métier.
 
 Archiver conserve les historiques. L’œuvre disparaît du catalogue public ; les anciennes fiches restent consultables par les personnes autorisées liées à leur historique et par le personnel habilité.
+
+### Listes, filtres et couverture d’une édition
+
+Les cinq listes professionnelles proposent des colonnes adaptées, des liens courts, une recherche combinable aux filtres serveur, le tri et la pagination. Le bouton Filtres ouvre les critères MySQL ; les filtres actifs sont visibles et réinitialisables. Les œuvres disposent aussi d’une vue grille et de compteurs du fonds complet, archives comprises.
+
+Depuis une édition, ouvrir Modifier et choisir le mode de couverture : **Conserver**, **Téléverser**, **URL HTTPS** ou **Open Library par ISBN**. Le téléversement accepte JPG/JPEG, PNG et WEBP jusqu’à **5 Mo**, avec aperçu local. Le bouton Open Library prépare une prévisualisation ; l’enregistrement applique le choix. Sans nouvelle image, la couverture actuelle est conservée.
+
+Les images locales sont validées côté serveur, nommées par empreinte de contenu et stockées dans **/app/var/covers**, au sein du volume Docker persistant **app_var**. Une même image binaire n’est pas dupliquée. Elles sont servies par une route Symfony en lecture seule, avec type MIME contrôlé et nosniff ; aucun fichier téléversé n’est exécuté. Les anciennes images ne sont pas supprimées automatiquement.
+
+Le serveur PHP local utilise docker/router.php pour transmettre à Symfony les routes dynamiques d’images. La configuration PHP accepte les requêtes nécessaires et l’application impose la limite de 5 Mo. Le volume reste le même après redémarrage ou recréation du conteneur. **Une sauvegarde SQL seule ne contient pas les images locales** : sauvegarder aussi le dossier covers du volume applicatif.
+
+[Rapport de refonte, tests et fichiers modifiés](medialink/docs/REFONTE_CATALOGUE_FINALE.md).
+
+### Interface professionnelle modernisée
+
+Les tableaux utilisent des lignes compactes et des actions par icônes : œil pour consulter, crayon pour modifier, archive lorsque disponible. Un texte coupé dans une liste reste complet dans la fiche ; le survol ou le focus affiche aussi sa valeur intégrale. Les actions secondaires de circulation sont accessibles par les trois points, dans un dialogue conservant les confirmations et les contrôles serveur.
+
+Les messages réels apparaissent sous la topbar à droite : les succès disparaissent après cinq secondes, les erreurs restent visibles jusqu’à fermeture. Les formulaires affichent leur chargement et bloquent les doubles soumissions. Les longues listes de relations proposent une recherche, sans changer les données MySQL. Les tableaux peuvent défiler dans leur propre zone sur petit écran.
+
+[Rapport de modernisation, fichiers modifiés et vérifications](medialink/docs/MODERNISATION_UI_UX.md).
+
+### Collections de chaque médiathèque
+
+Les boutons « Consulter les collections » de l’accueil appliquent automatiquement le site dans le catalogue public. Une œuvre doit posséder au moins un exemplaire dans ce site pour apparaître ; ses disponibilités sont calculées uniquement sur ses exemplaires locaux DISPONIBLE et BON. Les compteurs de l’accueil comptent les œuvres distinctes, sans multiplier une œuvre par ses exemplaires.
+
+Recherche, filtres, tri, pagination et réinitialisation des critères conservent le site. Choisir « Tous les sites » permet de revenir au réseau entier. Après réception d’un transfert, les collections et disponibilités sont recalculées depuis MySQL au prochain affichage.
+
+[Audit, scénarios exclusifs et résultats des tests](medialink/docs/COLLECTIONS_PAR_MEDIATHEQUE.md).
 
 ## 7. Circulation et règles métier
 
@@ -456,7 +484,7 @@ Une restauration peut remplacer des données : elle doit être décidée et pré
 
 ### Dernier résultat réellement exécuté
 
-**74 tests, 3 108 assertions réussies**, après la refonte des fiches. Les contrôles Twig et du conteneur ont réussi. Les quatre fiches et leurs liens ont été vérifiés dans Chrome, avec contrôle d’une vue mobile.
+**91 tests, 3 478 assertions réussies**, après vérification des collections et disponibilités par médiathèque. Les **17 contrôles Chrome** du parcours public Centre/Nord ont réussi : boutons de l’accueil, filtres, recherche, tri, pagination et réinitialisation. Les contrôles Twig, du conteneur et du mapping Doctrine ont réussi. Les deux rôles, les filtres, les formulaires, les actions, les notifications réelles et les vues mobiles ont été vérifiés dans Chrome.
 
 Les tests couvrent notamment quotas, prêts concurrents, FIFO, transferts, délais, pénalités, permissions, données personnelles, import sans doublons, sauvegarde obligatoire, conservation des historiques et relations préremplies.
 

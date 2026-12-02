@@ -1,0 +1,28 @@
+import {writeFile,mkdir} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
+const auditProcess=spawnSync('docker',['compose','--env-file','.env.local','exec','-T','app','php','scripts/auditer-collections.php'],{encoding:'utf8'});
+if(auditProcess.status)throw Error(auditProcess.stderr||auditProcess.stdout);
+const audit=JSON.parse(auditProcess.stdout);await mkdir('var/collections',{recursive:true});await writeFile('var/collections/audit.json',JSON.stringify(audit,null,2));
+const target=await(await fetch('http://127.0.0.1:9223/json/new?about:blank',{method:'PUT'})).json();const socket=new WebSocket(target.webSocketDebuggerUrl);await new Promise((ok,ko)=>{socket.onopen=ok;socket.onerror=ko;});let id=0,nav=0;const pending=new Map(),errors=[];
+socket.onmessage=({data})=>{const m=JSON.parse(data);if(m.method==='Page.domContentEventFired')nav++;if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);if(pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);clearTimeout(p.timeout);m.error?p.ko(Error(m.error.message)):p.ok(m.result);}};
+function c(method,params={}){return new Promise((ok,ko)=>{const n=++id;const timeout=setTimeout(()=>{pending.delete(n);ko(Error('Timeout '+method));},20000);pending.set(n,{ok,ko,timeout});socket.send(JSON.stringify({id:n,method,params}));});}
+async function e(expression){const r=await c('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.text);return r.result.value;}
+async function wait(fn){const end=Date.now()+20000;while(Date.now()<end){try{if(await fn())return;}catch{}await new Promise(r=>setTimeout(r,100));}throw Error('Navigation timeout');}
+async function go(url){const before=nav;await c('Page.navigate',{url:new URL(url,'http://127.0.0.1:8088').href});await wait(()=>Promise.resolve(nav>before));}
+async function action(code){const before=nav;await e('setTimeout(()=>{'+code+'},100)');await wait(()=>Promise.resolve(nav>before));}
+const checks=[];function check(ok,name,data={}){if(!ok)throw Error(name+JSON.stringify(data));checks.push({name,...data});}
+await c('Page.enable');await c('Runtime.enable');await c('Network.enable');await c('Network.setCacheDisabled',{cacheDisabled:true});await c('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});await mkdir('var/collections',{recursive:true});
+try {
+for(const site of audit.sites){
+ await go('/');const card=await e("(()=>{const a=[...document.querySelectorAll('.home-site-button')].find(a=>new URL(a.href).searchParams.get('site')==="+JSON.stringify(String(site.id))+");const c=a.closest('.home-site-card');return {name:c.querySelector('h3').textContent,count:parseInt(c.querySelector('.site-count').textContent.replace(/[^0-9]/g,''),10)};})()");check(card.name===site.nom&&card.count===site.documents_distincts,'home-dynamic-count',{site:site.id,...card});
+ await action("[...document.querySelectorAll('.home-site-button')].find(a=>new URL(a.href).searchParams.get('site')==='"+site.id+"').click()");check(await e("location.pathname==='/catalogue'&&new URL(location.href).searchParams.get('site')==='"+site.id+"'&&document.querySelector('#site').value==='"+site.id+"'"),'real-home-button',{site:site.id});
+ await action("document.querySelector('form.filters [name=type][value=LIVRE]').checked=true;document.querySelector('form.filters [name=statut][value=DISPONIBLE]').checked=true;document.querySelector('form.filters').requestSubmit()");check(await e("document.querySelector('#site').value==='"+site.id+"'&&document.querySelectorAll('.document-card').length>0"),'combined-filters',{site:site.id});
+ await action("document.querySelector('form.sort-bar [name=tri]').value='titre';document.querySelector('form.sort-bar [name=taille]').value='30';document.querySelector('form.sort-bar').requestSubmit()");check(await e("new URL(location.href).searchParams.get('site')==='"+site.id+"'"),'sort-keeps-site',{site:site.id});
+ check(await e("[...document.querySelectorAll('.pagination a,.view-switch a,a.reset-link')].every(a=>new URL(a.href).searchParams.get('site')==='"+site.id+"')"),'all-navigation-keeps-site',{site:site.id});
+ await action("document.querySelector('.pagination a[rel=next]').click()");check(await e("new URL(location.href).searchParams.get('site')==='"+site.id+"'&&new URL(location.href).searchParams.get('page')==='2'"),'real-pagination',{site:site.id});
+ await action("document.querySelector('form.search-bar [name=q]').value='AucunDocumentAvecCeNomTestSite';document.querySelector('form.search-bar').requestSubmit()");check(await e("!!document.querySelector('.empty-state')&&document.querySelector('#site').value==='"+site.id+"'"),'search-keeps-site',{site:site.id});
+ await action("document.querySelector('.empty-state a').click()");check(await e("document.querySelector('#site').value==='"+site.id+"'&&document.querySelectorAll('.document-card').length>0"),'reset-keeps-collection',{site:site.id});
+ const screenshot=await c('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await writeFile('var/collections/site-'+site.id+'.png',Buffer.from(screenshot.data,'base64'));console.log(site.nom+' : 8 contrôles réussis.');
+}
+check(!errors.length,'no-js-errors',{errors});await writeFile('var/collections/browser.json',JSON.stringify(checks,null,2));console.log(JSON.stringify({checks:checks.length}));
+}finally{await c('Page.close');socket.close();}

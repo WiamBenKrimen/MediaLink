@@ -33,7 +33,8 @@ services:
       - app_var:/app/var
       - app_vendor:/app/vendor
       - app_bundles:/app/public/bundles
-    command: php -S 0.0.0.0:8000 -t public
+      - ./docker/php-upload.ini:/usr/local/etc/php/conf.d/medialink-upload.ini:ro
+    command: php -S 0.0.0.0:8000 -t public docker/router.php
   expirations:
     image: medialink-app
     working_dir: /app

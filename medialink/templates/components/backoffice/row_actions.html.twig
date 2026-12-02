@@ -1,0 +1,2 @@
+{% import 'components/backoffice/icons.html.twig' as ui %}
+<div class="ml-action-bar"><a class="ml-icon-button" href="{{ row.detail }}" aria-label="Consulter la fiche" data-tooltip="Consulter la fiche">{{ ui.icon('eye') }}</a><a class="ml-icon-button" href="{{ row.edit }}" aria-label="Modifier la fiche" data-tooltip="Modifier la fiche">{{ ui.icon('edit') }}</a>{% include 'admin/catalogue/_archive.html.twig' %}</div>

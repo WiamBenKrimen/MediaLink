@@ -7,6 +7,6 @@
 {% block stylesheets %}{% endblock %}</head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip-link" href="#contenu">Aller au contenu</a>{% include 'components/navbar.html.twig' %}
-<main id="contenu">{% include 'components/flash_messages.html.twig' %}{% block body %}{% endblock %}</main>
+<main id="contenu">{% block flash_messages %}{% include 'components/flash_messages.html.twig' %}{% endblock %}{% block body %}{% endblock %}</main>
 {% block footer %}{% include 'components/footer.html.twig' %}{% endblock %}
 {% block javascripts %}{% endblock %}</body></html>

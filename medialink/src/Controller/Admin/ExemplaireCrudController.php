@@ -8,9 +8,11 @@ final class ExemplaireCrudController extends CrudSecuriseController
     public static function getEntityFqcn(): string { return Exemplaire::class; }
     public function configureFields(string $pageName): iterable
     {
+        yield \EasyCorp\Bundle\EasyAdminBundle\Field\FormField::addFieldset('Identification de l’exemplaire')->onlyOnForms();
         yield IdField::new('id')->hideOnForm();
         yield AssociationField::new('edition','Édition')->setFormTypeOption('disabled',$pageName==='edit'||($pageName==='new'&&$this->getContext()?->getRequest()->query->getInt('edition',0)>0));
         yield AssociationField::new('mediatheque','Médiathèque')->setFormTypeOption('disabled',$pageName==='edit');
+        yield \EasyCorp\Bundle\EasyAdminBundle\Field\FormField::addFieldset('Acquisition et remplacement')->onlyOnForms();
         yield \EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField::new('dateAcquisition','Acquisition')->setRequired(false);
         yield TextField::new('codeBarres','Code-barres');
         yield TextField::new('prixRemplacement','Prix de remplacement (MAD)')->setRequired(false);

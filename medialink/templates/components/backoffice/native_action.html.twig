@@ -1,0 +1,3 @@
+{% import 'components/backoffice/icons.html.twig' as ui %}
+{% set label = action.name == 'detail' ? 'Consulter la fiche' : 'Modifier la fiche' %}
+<a href="{{ action.linkUrl }}" class="{{ action.cssClass }} ml-icon-button" aria-label="{{ label }}" data-tooltip="{{ label }}" {% for name,value in action.htmlAttributes %}{% if name not in ['aria-label','title','class'] and value is not null %}{{ name }}="{{ value }}"{% endif %}{% endfor %}>{{ ui.icon(action.name == 'detail' ? 'eye' : 'edit') }}</a>

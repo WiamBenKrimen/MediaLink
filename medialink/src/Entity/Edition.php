@@ -66,7 +66,7 @@ class Edition
 
     #[ORM\Column(type: 'string', length: 2048, nullable: true)]
     #[\Symfony\Component\Validator\Constraints\Length(max: 2048, maxMessage: 'Limitez ce champ à {{ limit }} caractères.')]
-    #[\Symfony\Component\Validator\Constraints\Url(protocols: ['https'], message: 'Utilisez une URL HTTPS valide.')]
+    #[\Symfony\Component\Validator\Constraints\AtLeastOneOf(constraints: [new \Symfony\Component\Validator\Constraints\Url(protocols: ['https']), new \Symfony\Component\Validator\Constraints\Regex(pattern: '~^/images/covers/[a-f0-9]{64}\.(?:jpg|png|webp)$~D')], message: 'Utilisez une URL HTTPS ou une couverture locale validée.')]
     private ?string $urlCouverture = null;
 
     public function getUrlCouverture(): ?string { return $this->urlCouverture; }

@@ -1,0 +1,1 @@
+{% set content = text|default('') %}{% if content != '' %}<span class="ml-truncate {{ secondary|default(false) ? 'ml-secondary' : '' }}" data-full-text="{{ content }}" tabindex="0">{{ content }}</span>{% endif %}
