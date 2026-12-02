@@ -19,6 +19,10 @@ final class CatalogueRepository
             $conditions[] = 'o.type_document=:type';
             $parametres['type'] = $f['type'];
         }
+        if (($f['auteur'] ?? 0) > 0) {
+            $conditions[] = 'EXISTS (SELECT 1 FROM contribution ca WHERE ca.oeuvre_id=o.id AND ca.contributeur_id=:auteur)';
+            $parametres['auteur'] = $f['auteur'];
+        }
         $sousConditions = ['e.oeuvre_id=o.id'];
         foreach (['site' => 'x.mediatheque_id', 'statut' => 'x.statut', 'langue' => 'e.langue'] as $cle => $colonne) {
             if ($f[$cle] !== '' && $f[$cle] !== 0) {
@@ -33,16 +37,21 @@ final class CatalogueRepository
         $total = (int) $this->connexion->fetchOne('SELECT COUNT(*) FROM oeuvre o WHERE '.$where, $parametres);
         $pages = max(1, (int) ceil($total / $f['taille']));
         $page = min($pages, $f['page']);
-        $tris = ['recent'=>'o.id DESC','titre'=>'o.titre ASC','titre_desc'=>'o.titre DESC','annee'=>'annee DESC, o.id DESC','populaire'=>'popularite DESC, o.id DESC'];
+        $tris = ['recent'=>'acquisition DESC, o.id DESC','titre'=>'o.titre ASC','titre_desc'=>'o.titre DESC','annee'=>'annee DESC, o.id DESC','populaire'=>'popularite DESC, o.id DESC'];
         $sql = "SELECT o.*,
-            (SELECT MIN(e.url_couverture) FROM edition e WHERE e.oeuvre_id=o.id) couverture,
-            (SELECT MAX(e.annee_publication) FROM edition e WHERE e.oeuvre_id=o.id) annee,
-            (SELECT MIN(e.editeur) FROM edition e WHERE e.oeuvre_id=o.id) editeur,
-            (SELECT GROUP_CONCAT(DISTINCT a.nom ORDER BY a.nom SEPARATOR ', ') FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=o.id AND c.role_contributeur='AUTEUR') auteurs,
+            (SELECT MAX(x.date_acquisition) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id) acquisition,
+            ref.url_couverture couverture,
+            ref.annee_publication annee,
+            ref.editeur editeur,
+            (SELECT GROUP_CONCAT(DISTINCT a.nom ORDER BY a.nom SEPARATOR ', ') FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=o.id AND c.role_contributeur IN ('AUTEUR','REALISATEUR','SCENARISTE','DESSINATEUR')) auteurs,
             (SELECT COUNT(*) FROM exemplaire x JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id AND x.statut='DISPONIBLE' AND x.etat_physique='BON') disponibles,
             (SELECT COUNT(*) FROM emprunt p JOIN exemplaire x ON x.id=p.exemplaire_id JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=o.id) popularite
-            FROM oeuvre o WHERE ".$where.' ORDER BY '.$tris[$f['tri']].' LIMIT '.$f['taille'].' OFFSET '.(($page-1)*$f['taille']);
+            FROM oeuvre o LEFT JOIN edition ref ON ref.id=(SELECT er.id FROM edition er WHERE er.oeuvre_id=o.id ORDER BY er.id LIMIT 1) WHERE ".$where.' ORDER BY '.$tris[$f['tri']].' LIMIT '.$f['taille'].' OFFSET '.(($page-1)*$f['taille']);
         return ['documents'=>$this->connexion->fetchAllAssociative($sql,$parametres),'total'=>$total,'page'=>$page,'pages'=>$pages];
+    }
+    public function auteurs(): array
+    {
+        return $this->connexion->fetchAllAssociative('SELECT DISTINCT a.id,a.nom FROM contributeur a JOIN contribution c ON c.contributeur_id=a.id JOIN oeuvre o ON o.id=c.oeuvre_id WHERE o.archivee=0 ORDER BY a.nom');
     }
     public function mediatheques(): array
     {
@@ -50,13 +59,13 @@ final class CatalogueRepository
     }
     public function langues(): array
     {
-        return $this->connexion->fetchFirstColumn("SELECT DISTINCT langue FROM edition WHERE langue IS NOT NULL AND langue<>'' ORDER BY langue");
+        return $this->connexion->fetchFirstColumn("SELECT DISTINCT e.langue FROM edition e JOIN oeuvre o ON o.id=e.oeuvre_id WHERE o.archivee=0 AND e.langue IS NOT NULL AND e.langue<>'' ORDER BY e.langue");
     }
-    public function detail(int $id): ?array
+    public function detail(int $id, bool $inclureArchives=false): ?array
     {
-        $o=$this->connexion->fetchAssociative('SELECT * FROM oeuvre WHERE id=? AND archivee=0',[$id]);
+        $o=$this->connexion->fetchAssociative('SELECT * FROM oeuvre WHERE id=?'.($inclureArchives?'':' AND archivee=0'),[$id]);
         if (!$o) { return null; }
-        $o['editions']=$this->connexion->fetchAllAssociative('SELECT * FROM edition WHERE oeuvre_id=? ORDER BY annee_publication DESC,id',[$id]);
+        $o['editions']=$this->connexion->fetchAllAssociative('SELECT * FROM edition WHERE oeuvre_id=? ORDER BY id',[$id]);
         $o['contributions']=$this->connexion->fetchAllAssociative('SELECT a.nom,c.role_contributeur FROM contribution c JOIN contributeur a ON a.id=c.contributeur_id WHERE c.oeuvre_id=? ORDER BY c.id',[$id]);
         $o['exemplaires']=$this->connexion->fetchAllAssociative('SELECT x.code_barres,x.statut,m.nom mediatheque,e.editeur,e.annee_publication FROM exemplaire x JOIN edition e ON e.id=x.edition_id JOIN mediatheque m ON m.id=x.mediatheque_id WHERE e.oeuvre_id=? ORDER BY m.nom,x.code_barres',[$id]);
         return $o;

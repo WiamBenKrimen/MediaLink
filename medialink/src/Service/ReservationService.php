@@ -27,7 +27,8 @@ final class ReservationService
     public function attribuer(int $oeuvre): void
     {
         if (!$this->db->isTransactionActive()) { throw new \LogicException('Attribution hors transaction interdite.'); }
-        if (!$this->db->fetchOne('SELECT id FROM oeuvre WHERE id=? AND archivee=0',[$oeuvre])) { return; }
+        // Archiving hides new reservations; previously accepted requests retain their FIFO rights.
+        if (!$this->db->fetchOne('SELECT id FROM oeuvre WHERE id=?',[$oeuvre])) { return; }
         $file=$this->db->fetchAllAssociative("SELECT * FROM reservation WHERE oeuvre_id=? AND statut='EN_ATTENTE' ORDER BY date_reservation,id FOR UPDATE",[$oeuvre]);
         foreach($file as $reservation) {
             try { $this->abonnements->abonnementValide((int)$reservation['utilisateur_id']); }

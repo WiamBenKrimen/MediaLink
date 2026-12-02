@@ -7,7 +7,7 @@ use Doctrine\Persistence\ObjectManager;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-/** Jeu de démonstration synthétique ; aucune donnée personnelle réelle. */
+/** Bibliographie authentique ; activité métier et comptes de démonstration fictifs. */
 final class AppFixtures extends Fixture
 {
     public function __construct(
@@ -31,10 +31,6 @@ final class AppFixtures extends Fixture
             $gestionnaire->persist($formule); $formules[]=$formule;
         }
         $contributeurs=[];
-        for ($i=0;$i<150;++$i) {
-            $a=(new Contributeur())->setNom('Auteur de démonstration '.sprintf('%03d',$i+1));
-            $gestionnaire->persist($a); $contributeurs[]=$a;
-        }
         $utilisateurs=[];
         // Un hachage unique suffit pour ce jeu fictif ; aucun mot de passe n'est conservé en clair.
         $hachage=$this->hacheur->hashPassword(new Utilisateur(),$this->motDePasse);
@@ -48,22 +44,24 @@ final class AppFixtures extends Fixture
                 $gestionnaire->persist($abonnement);
             }
         }
+        $catalogue=json_decode(file_get_contents(dirname(__DIR__,2).'/resources/catalogue/catalogue.json'),true,512,JSON_THROW_ON_ERROR);
+        if(count($catalogue)!==300)throw new \RuntimeException('Le manifeste authentique doit contenir 300 œuvres.');
         $oeuvres=[]; $editions=[]; $exemplaires=[];
-        $sujets=['Les jardins','Le voyage','Les horizons','La mémoire','Les lumières','Le secret','Les chemins','Le silence','Les saisons','La traversée'];
-        $complements=['du Nord','de la cité','des étoiles','du printemps','des îles','de la montagne','des marées','du désert','de la forêt','du quartier'];
-        for ($i=0;$i<300;++$i) {
-            $o=(new Oeuvre())->setTitre($sujets[$i%10].' '.$complements[intdiv($i,10)%10].($i>=100?' — cycle '.(intdiv($i,100)+1):''))->setDescription('Document fictif de démonstration du catalogue MediaLink. Une exploration des lieux, des rencontres et de la transmission, destinée à illustrer les parcours de recherche du réseau.')->setTypeDocument(['LIVRE','LIVRE','BD','DVD'][$i%4])->setArchivee(false);
-            $gestionnaire->persist($o); $oeuvres[]=$o;
-            $c=(new Contribution())->setOeuvre($o)->setContributeur($contributeurs[$i%150])->setRoleContributeur('AUTEUR');
-            $gestionnaire->persist($c);
-        }
-        for ($i=0;$i<400;++$i) {
-            $e=(new Edition())->setOeuvre($oeuvres[$i%300])->setIsbn(null)->setEditeur(['Éditions du Rivage (démo)','Atelier des Lettres (démo)','Collection Images (démo)'][$i%3])->setAnneePublication(2000+$i%27)->setLangue($i%9===0?'ar':'fr');
-            $gestionnaire->persist($e); $editions[]=$e;
-            for ($j=0;$j<2;++$j) {
-                $x=(new Exemplaire())->setEdition($e)->setMediatheque($sites[$j])->setCodeBarres('ML'.sprintf('%06d',$i*2+$j+1))->setStatut('DISPONIBLE')->setEtatPhysique('BON')->setPrixRemplacement('120.00');
-                $gestionnaire->persist($x); $exemplaires[]=$x;
+        foreach($catalogue as $d) {
+            $o=(new Oeuvre())->setTitre($d['title'])->setDescription($d['description']??null)->setTypeDocument($d['type'])->setArchivee(false);
+            $gestionnaire->persist($o);$oeuvres[]=$o;
+            $e=(new Edition())->setOeuvre($o)->setIsbn($d['isbn']??null)->setEditeur($d['publisher']??null)->setAnneePublication($d['year']??null)->setLangue($d['language']??null)->setUrlCouverture($d['cover']??null)->setSourceUrl($d['source'])->setSourceIdentifiant($d['source'])->setMetadonneesSource($d);
+            $gestionnaire->persist($e);$editions[]=$e;
+            $deja=[];
+            foreach($d['contributors'] as $a) {
+                $cle=mb_strtolower($a['name']).'|'.$a['role'];if(isset($deja[$cle]))continue;$deja[$cle]=true;
+                if(!isset($contributeurs[$a['name']])){$contributeurs[$a['name']]=(new Contributeur())->setNom($a['name']);$gestionnaire->persist($contributeurs[$a['name']]);}
+                $gestionnaire->persist((new Contribution())->setOeuvre($o)->setContributeur($contributeurs[$a['name']])->setRoleContributeur($a['role']));
             }
+        }
+        for($i=0;$i<800;++$i) {
+            $x=(new Exemplaire())->setEdition($editions[$i%300])->setMediatheque($sites[(intdiv($i,300)+$i)%2])->setCodeBarres('ML'.sprintf('%06d',$i+1))->setStatut('DISPONIBLE')->setEtatPhysique('BON')->setPrixRemplacement('120.00');
+            $gestionnaire->persist($x);$exemplaires[]=$x;
         }
         for ($i=0;$i<500;++$i) {
             $enCours=$i>=400;

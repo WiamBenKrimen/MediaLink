@@ -11,12 +11,13 @@ final class ExemplaireCrudController extends CrudSecuriseController
         yield IdField::new('id')->hideOnForm();
         yield AssociationField::new('edition','Édition')->setFormTypeOption('disabled',$pageName==='edit');
         yield AssociationField::new('mediatheque','Médiathèque')->setFormTypeOption('disabled',$pageName==='edit');
+        yield \EasyCorp\Bundle\EasyAdminBundle\Field\DateTimeField::new('dateAcquisition','Acquisition')->setRequired(false);
         yield TextField::new('codeBarres','Code-barres');
         yield TextField::new('prixRemplacement','Prix de remplacement (MAD)')->setRequired(false);
         yield TextField::new('statut','Statut')->hideOnForm();
         yield TextField::new('etatPhysique','État physique')->hideOnForm();
     }
-    public function createEntity(string $entityFqcn): ?object { return (new \App\Entity\Exemplaire())->setStatut('DISPONIBLE')->setEtatPhysique('BON'); }
+    public function createEntity(string $entityFqcn): ?object { return (new \App\Entity\Exemplaire())->setStatut('DISPONIBLE')->setEtatPhysique('BON')->setDateAcquisition(new \DateTimeImmutable('now',new \DateTimeZone('UTC'))); }
 
     public function __construct(private \App\Service\TransactionMetier $transaction, private \App\Service\ReservationService $reservations) {}
     public function persistEntity(\Doctrine\ORM\EntityManagerInterface $entityManager, object $entityInstance): void

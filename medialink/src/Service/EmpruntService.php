@@ -13,10 +13,13 @@ final class EmpruntService
         return $this->transaction->executer(function()use($utilisateur,$exemplaire){
             $formule=$this->abonnements->verifierQuota($utilisateur);
             $x=$this->exemplaire($exemplaire);
-            if ($x['archivee'] || $x['etat_physique']!=='BON') { throw new RegleMetierException('Ce document est archivé ou abîmé.'); }
+            if ($x['etat_physique']!=='BON') { throw new RegleMetierException('Ce document est archivé ou abîmé.'); }
             $this->reservations->attribuer((int)$x['oeuvre_id']);
             $x=$this->exemplaire($exemplaire);
             $r=$this->db->fetchAssociative("SELECT * FROM reservation WHERE exemplaire_id=? AND statut IN ('ATTRIBUEE','DISPONIBLE') FOR UPDATE",[$exemplaire]);
+            if ($x['archivee'] && (!$r || (int)$r['utilisateur_id']!==$utilisateur || $r['statut']!=='DISPONIBLE')) {
+                throw new RegleMetierException('Ce document est archivé. Seul le retrait d’une réservation déjà acceptée reste autorisé.');
+            }
             if ($x['statut']==='RESERVE') {
                 if (!$r || $r['statut']!=='DISPONIBLE' || (int)$r['utilisateur_id']!==$utilisateur || $r['date_expiration']<=$this->horloge->sql()) {
                     throw new RegleMetierException('Cet exemplaire est réservé pour un autre adhérent ou son retrait a expiré.');

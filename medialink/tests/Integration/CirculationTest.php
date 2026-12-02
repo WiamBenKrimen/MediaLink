@@ -58,6 +58,21 @@ final class CirculationTest extends KernelTestCase
         $this->refuser(fn()=>$this->service(EmpruntService::class)->emprunter($this->v,$this->x));
         self::assertSame(1,(int)$this->db->fetchOne('SELECT COUNT(*) FROM emprunt WHERE exemplaire_id=?',[$this->x]));
     }
+    public function testArchivagePreserveUneReservationExistanteEtLeRetour(): void
+    {
+        $this->bloquerAutreExemplaire();
+        $pret=$this->service(EmpruntService::class)->emprunter($this->u,$this->x);
+        $reservation=$this->service(ReservationService::class)->reserver($this->v,$this->oeuvre,$this->a);
+        $this->db->update('oeuvre',['archivee'=>1],['id'=>$this->oeuvre]);
+        $this->service(EmpruntService::class)->retourner($pret);
+        self::assertSame('DISPONIBLE',$this->db->fetchOne('SELECT statut FROM reservation WHERE id=?',[$reservation]));
+        $this->refuser(fn()=>$this->service(EmpruntService::class)->emprunter($this->u,$this->x));
+        $nouveau=$this->service(EmpruntService::class)->emprunter($this->v,$this->x);
+        self::assertSame('SATISFAITE',$this->db->fetchOne('SELECT statut FROM reservation WHERE id=?',[$reservation]));
+        $this->service(EmpruntService::class)->retourner($nouveau);
+        $this->refuser(fn()=>$this->service(ReservationService::class)->reserver($this->u,$this->oeuvre,$this->a));
+        $this->refuser(fn()=>$this->service(EmpruntService::class)->emprunter($this->u,$this->x));
+    }
     public static function comptesInvalides(): iterable
     {
         yield 'abonnement expiré'=>['expire']; yield 'compte désactivé'=>['inactif']; yield 'rôle absent'=>['role']; yield 'quota atteint'=>['quota']; yield 'exemplaire indisponible'=>['statut'];yield 'document abîmé'=>['abime'];

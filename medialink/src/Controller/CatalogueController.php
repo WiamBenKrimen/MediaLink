@@ -47,17 +47,22 @@ final class CatalogueController extends AbstractController
             'type'=>$choix('type',['LIVRE','BD','DVD']),
             'statut'=>$choix('statut',['DISPONIBLE','EMPRUNTE','RESERVE']),
             'site'=>max(0,$q->getInt('site')),
+            'auteur'=>max(0,$q->getInt('auteur')),
             'langue'=>mb_substr($q->getString('langue'),0,30),
             'tri'=>$choix('tri',['recent','titre','titre_desc','annee','populaire'],'recent'),
             'taille'=>in_array($taille,[15,30,50],true)?$taille:15,
             'page'=>max(1,$q->getInt('page',1)),
             'vue'=>$choix('vue',['grille','liste'],'grille')];
-        return $this->render('catalogue/index.html.twig',$catalogue->rechercher($f)+['filtres'=>$f,'mediatheques'=>$catalogue->mediatheques(),'langues'=>$catalogue->langues()]);
+        return $this->render('catalogue/index.html.twig',$catalogue->rechercher($f)+['filtres'=>$f,'mediatheques'=>$catalogue->mediatheques(),'langues'=>$catalogue->langues(),'auteurs'=>$catalogue->auteurs()]);
     }
     #[Route('/catalogue/{id}',name:'catalogue_detail',requirements:['id'=>'\d+'],methods:['GET'])]
-    public function detail(int $id,CatalogueRepository $catalogue): Response
+    public function detail(int $id,CatalogueRepository $catalogue,\Doctrine\DBAL\Connection $db): Response
     {
         $o=$catalogue->detail($id);
+        if($o===null && ($user=$this->getUser()) instanceof \App\Entity\Utilisateur) {
+            $historique=$this->isGranted('ROLE_BIBLIOTHECAIRE') || $this->isGranted('ROLE_ADMIN') || $db->fetchOne('SELECT EXISTS(SELECT 1 FROM reservation WHERE oeuvre_id=? AND utilisateur_id=?) OR EXISTS(SELECT 1 FROM emprunt p JOIN exemplaire x ON x.id=p.exemplaire_id JOIN edition e ON e.id=x.edition_id WHERE e.oeuvre_id=? AND p.utilisateur_id=?)',[$id,$user->getId(),$id,$user->getId()]);
+            if($historique)$o=$catalogue->detail($id,true);
+        }
         if ($o===null) { throw $this->createNotFoundException('Ce document est introuvable.'); }
         return $this->render('catalogue/detail.html.twig',['oeuvre'=>$o,'mediatheques'=>$catalogue->mediatheques()]);
     }

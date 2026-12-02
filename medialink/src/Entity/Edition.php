@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[\Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity(fields: ['isbn'], message: 'Cette valeur est déjà utilisée.')]
 #[ORM\Table(name: 'edition')]
+#[ORM\UniqueConstraint(name: 'uniq_edition_source', columns: ['source_identifiant'])]
 class Edition
 {
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
@@ -70,6 +71,21 @@ class Edition
 
     public function getUrlCouverture(): ?string { return $this->urlCouverture; }
     public function setUrlCouverture(?string $valeur): self { $this->urlCouverture = $valeur; return $this; }
+
+    #[ORM\Column(type: 'string', length: 2048, nullable: true)]
+    private ?string $sourceUrl = null;
+    public function getSourceUrl(): ?string { return $this->sourceUrl; }
+    public function setSourceUrl(?string $v): self { $this->sourceUrl = $v; return $this; }
+
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $sourceIdentifiant = null;
+    public function getSourceIdentifiant(): ?string { return $this->sourceIdentifiant; }
+    public function setSourceIdentifiant(?string $v): self { $this->sourceIdentifiant = $v; return $this; }
+
+    #[ORM\Column(type: 'json', nullable: true)]
+    private ?array $metadonneesSource = null;
+    public function getMetadonneesSource(): ?array { return $this->metadonneesSource; }
+    public function setMetadonneesSource(?array $v): self { $this->metadonneesSource = $v; return $this; }
 
     public function __toString(): string
     {

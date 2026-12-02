@@ -13,3 +13,7 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+# Bibliographic preparation responses are cached locally, never published.
+/resources/catalogue/*candidates.json
+/resources/catalogue/dvd-extra.json

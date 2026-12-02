@@ -12,6 +12,6 @@ final class ContributionCrudController extends CrudSecuriseController
         yield AssociationField::new('oeuvre','Œuvre');
         yield AssociationField::new('contributeur','Contributeur');
         yield AssociationField::new('edition','Édition')->setRequired(false);
-        yield ChoiceField::new('roleContributeur','Rôle')->setChoices(['Auteur'=>'AUTEUR','Traducteur'=>'TRADUCTEUR','Illustrateur'=>'ILLUSTRATEUR']);
+        yield ChoiceField::new('roleContributeur','Rôle')->setChoices(['Auteur'=>'AUTEUR','Réalisateur'=>'REALISATEUR','Scénariste'=>'SCENARISTE','Dessinateur'=>'DESSINATEUR','Traducteur'=>'TRADUCTEUR','Illustrateur'=>'ILLUSTRATEUR']);
     }
 }

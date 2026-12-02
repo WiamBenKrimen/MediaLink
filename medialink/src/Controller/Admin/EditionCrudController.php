@@ -11,6 +11,7 @@ final class EditionCrudController extends CrudSecuriseController
         yield IdField::new('id')->hideOnForm();
         yield \EasyCorp\Bundle\EasyAdminBundle\Field\ImageField::new('urlCouverture','Couverture')->onlyOnIndex();
         yield AssociationField::new('oeuvre','Œuvre')->setFormTypeOption('disabled',$pageName==='edit');
+        yield UrlField::new('sourceUrl','Source bibliographique')->hideOnForm();
         yield TextField::new('isbn','ISBN')->setRequired(false);
         yield TextField::new('editeur','Éditeur')->setRequired(false);
         yield IntegerField::new('anneePublication','Année')->setRequired(false);

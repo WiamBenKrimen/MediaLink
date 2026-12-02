@@ -58,5 +58,9 @@ class Exemplaire
 
     public function getPrixRemplacement(): ?string { return $this->prixRemplacement; }
     public function setPrixRemplacement(?string $valeur): self { $this->prixRemplacement = $valeur; return $this; }
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $dateAcquisition = null;
+    public function getDateAcquisition(): ?\DateTimeImmutable { return $this->dateAcquisition; }
+    public function setDateAcquisition(?\DateTimeImmutable $v): self { $this->dateAcquisition = $v; return $this; }
     public function __toString(): string { return $this->codeBarres; }
 }

@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-02T16:23:49.448Z",
+  "screened": 461,
+  "duplicates": 36,
+  "rejectedImages": 19,
+  "works": 300,
+  "books": 200,
+  "bd": 60,
+  "dvd": 40,
+  "validCovers": 282,
+  "coverage": 94,
+  "missingCovers": [
+    {
+      "title": "Interstellar",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb44308556g"
+    },
+    {
+      "title": "Inception",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb42378615b"
+    },
+    {
+      "title": "Titanic",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb400778077"
+    },
+    {
+      "title": "Le roi lion : édition collector",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb399057996"
+    },
+    {
+      "title": "Le voyage de Chihiro",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb46992966m"
+    },
+    {
+      "title": "Intouchables",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb465194746"
+    },
+    {
+      "title": "Les choristes",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb39262874f"
+    },
+    {
+      "title": "Le fabuleux destin d'Amélie Poulain",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb42284376s"
+    },
+    {
+      "title": "La ligne verte",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb38518852x"
+    },
+    {
+      "title": "The Truman show",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb385045209"
+    },
+    {
+      "title": "Oppenheimer",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb47380958d"
+    },
+    {
+      "title": "La marche de l'empereur",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb40119870d"
+    },
+    {
+      "title": "Ali Zaoua, prince de la rue",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb38594025h"
+    },
+    {
+      "title": "Nosferatu",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb40930581v"
+    },
+    {
+      "title": "Bicycles thieves",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb438048729"
+    },
+    {
+      "title": "Les 400 coups",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb38607687r"
+    },
+    {
+      "title": "Gandahar",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb40944607w"
+    },
+    {
+      "title": "Le château ambulant",
+      "source": "https://catalogue.bnf.fr/ark:/12148/cb469929925"
+    }
+  ]
+}
