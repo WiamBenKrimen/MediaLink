@@ -567,7 +567,6 @@ Les scripts `verifier-catalogue-authentique.mjs` et `verifier-fiches-bibliograph
 | [Validation](medialink/docs/VALIDATION.md) | Vérifications des étapes précédentes |
 | [Sidebar](medialink/docs/SIDEBAR_ADMIN.md) | Organisation de la navigation professionnelle |
 | [Photographies](medialink/docs/PHOTOGRAPHIES.md) | Crédits des images de présentation |
-| [Note conceptuelle](medialink/docs/NOTE_CONCEPTUELLE.md) | Présentation et décisions à valider personnellement |
 | [Publication GitHub](medialink/docs/PUBLICATION_GITHUB.md) | Préparation de la livraison publique |
 
 Les journaux conservent des états historiques : leurs dates permettent de les distinguer de la version courante décrite ici. Les références officielles du challenge sont dans `references/`, exclu du dépôt.
