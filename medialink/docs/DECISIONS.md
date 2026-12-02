@@ -78,6 +78,100 @@ Les cinq réponses de la section Questions officielles ont été relues et confr
 | 4. Rôle de Contribution | Relation œuvre–contributeur avec édition optionnelle ; portée Œuvre entière si l’édition est absente | Entité Contribution, formulaire et fiches catalogue ; aucune édition fictive pour une contribution générale |
 | 5. Import Open Library | Recherche explicite, aperçu modifiable puis confirmation ; ISBN normalisé, doublons refusés, aucun écrasement | ImportController, OpenLibraryService, ImportCatalogueService et tests API/import/CSV/doublons |
 
+### Réponses argumentées aux cinq questions officielles
+
+Je reprends ci-dessous le libellé complet des questions de la section « Questions à trancher » du fichier officiel `md/sujet-4-mediatheque.md`. Je développe les décisions déjà consignées dans l’analyse initiale et dans la matrice de vérification ci-dessus, en les reliant à l’implémentation existante.
+
+#### 1. Identité de l’œuvre et différences entre éditions
+
+**Question officielle complète.** « Deux éditions d'un même roman sont-elles la même œuvre ? »
+
+**Réponse claire.** Oui. J’ai choisi de rattacher deux éditions d’un même roman à une seule `Oeuvre`, car elles partagent un contenu intellectuel. Je distingue cette œuvre de sa publication, représentée par `Edition`, et de chaque support physique détenu par le réseau, représenté par `Exemplaire`.
+
+**Décision fonctionnelle.** Je conserve une fiche commune pour l’œuvre, puis des informations propres à chaque édition : ISBN éventuel, éditeur, langue, année et couverture. Je rattache chaque exemplaire à son édition et à sa médiathèque. Un prêt porte donc sur une copie physique précise ; une réservation porte sur l’œuvre et peut être satisfaite par l’un de ses exemplaires éligibles. Je n’assimile pas deux exemplaires du même ouvrage à deux œuvres différentes.
+
+**Choix de modélisation et d’implémentation.** J’ai retenu une relation `ManyToOne` de `Edition` vers `Oeuvre`, puis de `Exemplaire` vers `Edition`. L’ISBN est une propriété de l’édition, pas l’identifiant de l’œuvre. Je le normalise et je contrôle sa validité ; un ISBN-10 valide peut être converti en ISBN-13 pour la détection des doublons. Dans les fiches professionnelles, je regroupe les éditions sous l’œuvre et les exemplaires sous leur édition. Dans `ReservationService::attribuer`, je recherche les copies à partir de `e.oeuvre_id`, ce qui permet de considérer les éditions rattachées à la même œuvre.
+
+**Justification du choix.** J’évite ainsi de dupliquer le contenu bibliographique commun tout en conservant les différences de publication et la traçabilité des supports. Je peux connaître le stock d’un roman dans le réseau sans perdre l’ISBN ou la localisation de la copie effectivement prêtée. Ce modèle n’implique pas un rapprochement automatique des notices importées : je distingue la capacité à rattacher plusieurs éditions à une œuvre du fonctionnement concret de l’import, décrit dans la cinquième réponse.
+
+**Références au code et aux tests existants.**
+
+- Je m’appuie sur les entités [Oeuvre](../src/Entity/Oeuvre.php), [Edition](../src/Entity/Edition.php), [Exemplaire](../src/Entity/Exemplaire.php) et [Reservation](../src/Entity/Reservation.php), ainsi que sur [FicheBibliographiqueRepository](../src/Repository/FicheBibliographiqueRepository.php) et [ReservationService](../src/Service/ReservationService.php).
+- Je retrouve le contrôle de normalisation dans `ValidationMetierTest::testIsbn10NormaliseEtConvertiEnIsbn13`, dans [ValidationMetierTest.php](../tests/Unit/ValidationMetierTest.php).
+- Je référence `FichesBibliographiquesTest::testFichesEtRelationsUtilisentLesDonneesMySql`, dans [FichesBibliographiquesTest.php](../tests/Functional/FichesBibliographiquesTest.php), pour les fiches, les liens entre objets et les relations présélectionnées lors de la création d’une édition ou d’un exemplaire.
+
+#### 2. Réservation d’un document situé dans l’autre médiathèque
+
+**Question officielle complète.** « Un adhérent peut-il réserver un document disponible uniquement dans l'autre site ? »
+
+**Réponse claire.** Oui. J’ai retenu la réservation intersite : l’adhérent peut réserver une œuvre même si son exemplaire disponible se trouve uniquement dans l’autre médiathèque. Je lui fais choisir une médiathèque de retrait ; je ne transforme pas pour autant cette réservation en prêt immédiat.
+
+**Décision fonctionnelle.** Je conserve une file d’attente pour l’œuvre, ordonnée par date de réservation puis par identifiant. Lorsqu’une copie peut être attribuée au premier réservant éligible, je privilégie un exemplaire disponible dans son site de retrait. Si la copie retenue est située ailleurs, je crée un transfert et je maintiens la réservation dans l’état `ATTRIBUEE` pendant l’acheminement. Le document devient retirable après sa réception effective, sous réserve des contrôles d’éligibilité existants.
+
+**Choix de modélisation et d’implémentation.** J’enregistre le choix de retrait dans `Reservation.mediatheque_retrait_id`. `ReservationService::reserver` contrôle la demande et appelle `ReservationService::attribuer` dans le cadre de `TransactionMetier`. L’attribution sélectionne une copie `DISPONIBLE` et en état `BON`, hors transfert actif. Pour une attribution intersite, je relie le `Transfert` à la réservation et à l’exemplaire, avec une médiathèque de départ et une d’arrivée ; l’exemplaire passe en `EN_TRANSIT`. Je confie ensuite les transitions de départ et de réception à `TransfertService`.
+
+**Justification du choix.** Je traite les deux établissements comme un réseau commun tout en respectant la localisation réelle des supports. Le suivi séparé de la réservation et du transfert permet de conserver la priorité FIFO sans annoncer à l’adhérent qu’un document en transport est déjà disponible au retrait. Je garde les contrôles d’abonnement et de compte pour l’attribution ; le quota de prêt reste contrôlé au moment de l’emprunt. Si une réservation est annulée après le départ, je ne déplace pas artificiellement le document : il reste en transit jusqu’à réception.
+
+**Références au code et aux tests existants.**
+
+- Je m’appuie sur [Reservation](../src/Entity/Reservation.php), [Transfert](../src/Entity/Transfert.php), [ReservationService](../src/Service/ReservationService.php), [TransfertService](../src/Service/TransfertService.php), [AbonnementService](../src/Service/AbonnementService.php) et [TransactionMetier](../src/Service/TransactionMetier.php).
+- Je référence `CirculationTest::testReservationIntersiteDelaiCommenceAReception` et `CirculationTest::testAnnulationPendantTransportLibereSeulementAReception`, dans [CirculationTest.php](../tests/Integration/CirculationTest.php), pour le transport, la réception et l’annulation pendant l’acheminement.
+- Je référence également `CirculationTest::testRetourFifoEtReservationPrioritaire`, dans ce même fichier, pour l’ordre d’attribution et la priorité du réservant sur une nouvelle demande de prêt.
+
+#### 3. Durée de mise de côté d’un document réservé
+
+**Question officielle complète.** « Combien de temps un document réservé reste-t-il mis de côté une fois revenu ? »
+
+**Réponse claire.** J’ai retenu une durée de **48 heures réelles**, à compter du moment où le document est effectivement mis à disposition dans la médiathèque de retrait. Pour un retour local, je prends comme point de départ l’attribution de la copie disponible ; pour un transfert intersite, je prends sa réception effective. Je ne fais courir aucun délai de retrait pendant le transport.
+
+**Décision fonctionnelle.** Je réserve cet intervalle au bénéficiaire pour lui laisser le temps de retirer le document, puis je rends possible son attribution au suivant. Lorsque la réservation arrive à échéance sans retrait, le traitement d’expiration la passe en `EXPIREE`, libère la copie selon sa situation et relance l’attribution à la file. Je conserve l’historique de la réservation et je ne remplace pas une expiration par une suppression.
+
+**Choix de modélisation et d’implémentation.** J’utilise `date_disponibilite` et `date_expiration` sur `Reservation`. `ReservationService::attribuer` les renseigne pour une disponibilité locale ; lors d’une attribution intersite, je les laisse nulles pendant le transport. `TransfertService::recevoir` les initialise lorsque la réception rend la réservation `DISPONIBLE`. Je calcule l’échéance avec `DateInterval('PT48H')` à partir de `HorlogeMetier`, dans le fuseau `Africa/Casablanca`. `ReservationService::expirer` traite les réservations disponibles dont l’échéance est atteinte ; la commande d’expiration est exécutée périodiquement par le service Docker prévu à cet effet.
+
+**Justification du choix.** J’ai choisi de ne pas faire supporter à l’adhérent le temps nécessaire au transport entre les établissements. L’intervalle de 48 heures offre une règle commune aux deux sites et permet à la file de progresser lorsqu’un retrait n’a pas lieu. J’utilise un intervalle réel plutôt que l’expression « deux jours » pour conserver exactement 48 heures lors d’un changement d’heure. Je distingue l’échéance enregistrée de son traitement périodique : l’expiration est prise en charge par l’exécution de la commande, prévue chaque minute.
+
+**Références au code et aux tests existants.**
+
+- Je m’appuie sur [ReservationService](../src/Service/ReservationService.php), [TransfertService](../src/Service/TransfertService.php), [HorlogeMetier](../src/Service/HorlogeMetier.php) et le script [expirer-reservations.sh](../docker/expirer-reservations.sh).
+- Je référence `CirculationTest::testReservationIntersiteDelaiCommenceAReception`, dans [CirculationTest.php](../tests/Integration/CirculationTest.php) : le test avance l’horloge de 72 heures pendant le transport, vérifie l’absence d’expiration, puis contrôle l’échéance calculée après réception.
+- Je référence `CirculationTest::testDelaiDeRetraitEst48HeuresReellesAuChangementDHeure` et `CirculationTest::testAnnulationEtExpirationAttribuentAuSuivant`, dans ce même fichier, pour la durée exacte et la reprise de la file après expiration.
+
+#### 4. Auteurs multiples, traducteurs et illustrateurs
+
+**Question officielle complète.** « Comment représenter les auteurs multiples, les traducteurs, les illustrateurs ? »
+
+**Réponse claire.** J’ai choisi de représenter chaque personne par un `Contributeur` et chaque participation par une `Contribution` portant un rôle. Je peux ainsi associer plusieurs auteurs à une œuvre sans stocker une liste de noms dans un champ unique, et distinguer l’auteur de l’œuvre d’un traducteur ou d’un illustrateur intervenant sur une édition précise.
+
+**Décision fonctionnelle.** Je rattache le rôle `AUTEUR` à l’œuvre entière. Je rattache les rôles `TRADUCTEUR` et `ILLUSTRATEUR` à une édition de cette œuvre. Une même personne peut donc participer à plusieurs documents, ou intervenir avec des rôles distincts. Lorsqu’aucune édition n’est associée à une contribution générale, je présente sa portée comme « Œuvre entière » dans l’interface.
+
+**Choix de modélisation et d’implémentation.** J’ai retenu `Contribution` comme entité d’association entre `Contributeur` et `Oeuvre`, avec `roleContributeur` et une relation `Edition` optionnelle. La validation `Contribution::verifierCoherence` contrôle que l’édition choisie appartient à l’œuvre concernée et que la portée correspond aux règles des rôles `AUTEUR`, `TRADUCTEUR` et `ILLUSTRATEUR`. Pour éviter les doublons de contribution, je conserve `UniqueEntity` ainsi que la contrainte `uniq_contribution_portee`. La colonne générée `portee_id`, fondée sur `COALESCE(edition_id, 0)`, permet à la contrainte MySQL de traiter aussi la portée sans édition. Je conserve cette colonne dans le mapping Doctrine, sans écriture directe de sa valeur.
+
+**Justification du choix.** Je sépare l’identité d’une personne du rôle qu’elle tient dans un document. Cette organisation conserve la multiplicité des auteurs, permet de réutiliser un contributeur et évite d’attribuer à toutes les éditions une traduction ou une illustration qui n’en concerne qu’une. L’édition facultative permet de décrire les deux niveaux de portée sans créer d’édition artificielle ; les contrôles de cohérence empêchent de relier une contribution à une édition étrangère à l’œuvre.
+
+**Références au code et aux tests existants.**
+
+- Je m’appuie sur [Contributeur](../src/Entity/Contributeur.php), [Contribution](../src/Entity/Contribution.php), [ContributionCrudController](../src/Controller/Admin/ContributionCrudController.php) et [FicheBibliographiqueRepository](../src/Repository/FicheBibliographiqueRepository.php).
+- Je référence `FichesBibliographiquesTest::testFichesEtRelationsUtilisentLesDonneesMySql`, dans [FichesBibliographiquesTest.php](../tests/Functional/FichesBibliographiquesTest.php), pour la consultation des fiches et des relations enregistrées.
+- Je référence `CatalogueFinalTest::testLesVingtPagesEtPreselection`, dans [CatalogueFinalTest.php](../tests/Functional/CatalogueFinalTest.php), pour l’accès aux pages de création, de détail et de modification des cinq entités, dont `Contributeur` et `Contribution`. Je cite ce test pour les parcours d’interface qu’il vérifie, sans le présenter comme un test unitaire de toutes les combinaisons de rôle et de portée.
+
+#### 5. Métadonnées Open Library incomplètes ou différentes du catalogue
+
+**Question officielle complète.** « Que faire quand Open Library renvoie des données incomplètes ou différentes de celles du catalogue ? »
+
+**Réponse claire.** J’ai retenu Open Library comme une source d’aide à la saisie, sans lui donner le droit d’écraser automatiquement une notice existante. Pour un import à l’unité, je propose au bibliothécaire une prévisualisation modifiable qu’il doit confirmer. Je conserve les données inconnues comme absentes plutôt que d’en inventer, et je refuse une réponse inexploitable, notamment lorsqu’aucun titre utilisable n’est fourni.
+
+**Décision fonctionnelle.** Si les métadonnées sont incomplètes, je permets de corriger ou compléter les champs de l’aperçu ; les informations facultatives peuvent rester non renseignées. Si le même ISBN existe déjà dans le catalogue, je refuse l’import en doublon et je laisse la notice locale intacte, même si la source externe renvoie un autre titre ou un autre éditeur. Pour les petits lots explicitement demandés, je produis un rapport par ISBN : import, doublon, absence de données, donnée invalide ou erreur du fournisseur. Je ne promets pas une correction manuelle préalable de chaque notice d’un lot : les ISBN valides et absents peuvent être importés par ce parcours, puis les champs manquants sont signalés.
+
+**Choix de modélisation et d’implémentation.** Je confie à `OpenLibraryService` la normalisation et la validation des ISBN, la requête vers l’API Books, les limites d’appel et le cache de 24 heures. Dans `ImportController`, je conserve l’aperçu en session et j’expose les champs modifiables avant confirmation de l’import unitaire. `ImportCatalogueService::importer` revalide les métadonnées, contrôle l’ISBN et effectue les insertions dans une transaction ; il traite également une collision avec la contrainte d’unicité comme un doublon. Je limite les lots à vingt ISBN et les listes ou fichiers CSV à 64 Ko. Je ne crée aucun exemplaire physique par import bibliographique.
+
+**Justification du choix.** J’ai choisi de protéger les corrections locales et de laisser le contrôle bibliographique au personnel. La normalisation rapproche les représentations ISBN-10 et ISBN-13 d’une même édition, tandis que le contrôle d’unicité évite un remplacement silencieux de données. Je distingue toutefois ce contrôle d’un rapprochement complet des œuvres : le service actuel crée une nouvelle `Oeuvre` et son `Edition` lorsqu’il accepte un nouvel ISBN ; il ne fusionne pas automatiquement deux œuvres sur la base de leur titre. Les erreurs HTTP, réponses invalides et délais dépassés sont signalés, sans annoncer un import réussi. Les limites de lot et le cache réduisent les appels externes sans transformer des données manquantes en informations supposées.
+
+**Références au code et aux tests existants.**
+
+- Je m’appuie sur [OpenLibraryService](../src/Service/OpenLibraryService.php), [ImportCatalogueService](../src/Service/ImportCatalogueService.php), [ImportController](../src/Controller/ImportController.php) et le formulaire d’aperçu dans [import.html.twig](../templates/gestion/import.html.twig).
+- Je référence `OpenLibraryTest::testNormalisationEtCsv`, `testRequeteFixeGroupeeEtCache`, `testNoticeAbsente`, `testHttpIndisponible`, `testJsonInvalide`, `testLimiteLot`, `testTimeout` et `testReponseTropVolumineuse`, dans [OpenLibraryTest.php](../tests/Unit/OpenLibraryTest.php). Ces tests utilisent des réponses HTTP contrôlées ; je ne les présente pas comme des appels réels au fournisseur.
+- Je référence `FinalisationTest::testImportEtDoublonSansEcrasement`, dans [FinalisationTest.php](../tests/Integration/FinalisationTest.php), pour l’import en base, le refus d’un doublon sans écrasement et l’absence de création d’exemplaires physiques.
+
 ### Collections des deux sites
 
 Les boutons de l’accueil transmettent site au catalogue. Doctrine DBAL/MySQL exclut toute œuvre sans exemplaire dans le site choisi. La disponibilité compte uniquement les exemplaires locaux DISPONIBLE et BON ; le calcul global antérieur est corrigé. Les compteurs des médiathèques utilisent COUNT(DISTINCT o.id), sans dédoublement par édition ou exemplaire.
